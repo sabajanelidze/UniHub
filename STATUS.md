@@ -1,0 +1,90 @@
+# UniHub — Status
+
+> Read this at the start of every session. Update it at the end.
+> Rule: if it matters next session, write it here. Never put secret values here; write only where they live.
+> Last updated: **2026-10-08**
+
+## Where we are
+- **Live:** https://unihub-edu.vercel.app. Checked 2026-10-08: the home page and `/privacy` answer (status 200).
+- **Stage:** live, but **dormant**. The last commit is from 2026-04-18 (`a3c0c9b`). Nobody has worked on it for about 6 months. How many students use it is unknown: there is no analytics.
+- **Hosting / deploy:** Vercel project `unihub`. Every push to `master` publishes production. Checked 2026-10-08: production runs `a3c0c9b`, the latest commit. Plan: free Hobby tier (from the old notes; not re-checked). A daily cron job (a timed task) calls `/api/push/send` at 07:00 UTC.
+- **Chrome extension:** "UniHub EMIS Connector", version 1.2.3 in the repo, listed on the Chrome Web Store. Which version the store serves today: not checked.
+- **What the code has:** Google sign-in, onboarding, schedule, exams, grades and GPA (from EMIS, the university's student system), billing (from EMIS), and shared notes ("conspects": upload, list, votes). Whether the shared-notes database and file storage are set up in production: not checked.
+- **Workspace setup:** "light setup" done on 2026-10-08: `AGENTS.md`, `CLAUDE.md` (now Claude-only), `STATUS.md`. The GitHub homepage link now points to the live address. Not set up yet: own domain, Search Console, analytics, error tracking (Sentry). See "Full setup when this project becomes active" below.
+- **Older detailed tracker:** `docs/PROGRESS.md` (with `docs/v2-roadmap.md` and `openspec/changes/student-portal-v2/`). Kept for history; this file replaces it. Parts of it are out of date.
+
+## Open problems (most important first)
+1. **Exam reminders (push notifications) don't work.** Checked in the code and on the live site, 2026-10-08:
+   - No page registers the service worker (`public/sw.js`) or asks the browser for push permission. So no student can sign up for reminders. Nothing in `src/` calls `/api/push/subscribe`.
+   - `/api/push/send` only accepts POST. Vercel cron jobs call the path with GET (Vercel's examples use a `GET` handler: https://vercel.com/docs/cron-jobs/manage-cron-jobs). A GET to the live route returns 405 ("method not allowed"). So the daily job fails.
+   - Sign-ups are saved to `data/subscriptions.json` inside the app folder (`src/app/api/push/subscribe/route.ts`, line 5). On Vercel only `/tmp` can be written, and it is not kept. So sign-ups would be lost.
+   - The code expects an hourly run ("hourly cron window", ±30 minutes around 1 week / 3 days / 1 day / 2 hours before an exam), but `vercel.json` runs it once a day. Check Vercel's plan limits before you make it hourly.
+   - Fix (a code change, when active): decide first whether reminders are still wanted. If yes: register the service worker and a sign-up button, add a GET handler, keep sign-ups in the Neon database. If no: remove the routes and the cron entry.
+2. **`.claude/settings.local.json` could leak into the public repo.** It is not tracked, but it is also not in `.gitignore`, and it has an `env` block with an `NPM_TOKEN` entry (value not looked at). One `git add -A` would publish it. Fix: add `.claude/settings.local.json` to `.gitignore` (a 1-line change; needs Saba's OK). If the value is a real token, move it to a user environment variable (see `../_shared/standards/repo-conventions.md`, "Secrets").
+3. **Search engines get no help.** `/robots.txt` and `/sitemap.xml` return 404 on the live site. The home page has no canonical tag (the tag that tells Google the one true address of a page). Checked 2026-10-08.
+4. **No error tracking and no analytics.** If the site breaks, or EMIS changes its API, nobody finds out. Nobody knows if students use it.
+5. **The live address is a `.vercel.app` address.** It is hard-coded in the Chrome extension (`extension/manifest.json`, `extension/popup.html`), in `src/app/privacy/page.tsx` and in `.claude/skills/update-subject-map.md`. Moving to an own domain needs a new extension version first (see the full setup list).
+6. **Code checks are thin.** ESLint has no config file, so `npm run lint` asks a set-up question. There are no unit tests; only the manual extension test `scripts/e2e-extension-test.mjs`.
+7. **Old docs are out of date.** `openspec/changes/student-portal-v2/tasks.md` has all 66 boxes unchecked, though much is built. `openspec/config.yaml` still says "indigo" and "i18n". `docs/PROGRESS.md` only says "v2 in progress". `AGENTS.md` now holds the checked facts.
+8. **Dependencies are 6 months old.** Last update 2026-04-16. Next.js 14.2.35 and NextAuth v5 **beta**. Run `npm audit` and plan updates before new work.
+
+## Next steps
+- **Saba decides (HUMAN):** keep UniHub dormant, or make it active again? If active, is it a student side project or an official pilot with Agruni? This decides the domain, the Vercel plan and how much setup is worth it.
+- **Small and safe, even while dormant:** add `.claude/settings.local.json` to `.gitignore` (problem 2). Needs Saba's OK, because it changes a config file.
+- **When active:** first `npm install`, `npm audit` and `npm run build` on this machine. Then fix the exam reminders (problem 1) or remove them. Then work through "Full setup" below.
+
+## Waiting on someone outside
+- Nothing recorded. No contact or agreement with Agruni about the pilot is written down in this repo.
+
+## Full setup when this project becomes active
+An ordered checklist from the shared standards, made for UniHub. Markers: **AUTO** = an agent does it alone · **BROWSER** = an agent does it in the Playwright browser after Saba logs in · **HUMAN** = Saba does it. Mark each step done here, with the date.
+
+1. **HUMAN: choose the address.** Today it's `unihub-edu.vercel.app`. Options:
+   - Keep the `.vercel.app` address. Free, but it looks less official, and Search Console needs the harder path (step 11b).
+   - Buy an own `.ge` name, for example `unihub.ge` (availability not checked). A `.ge` is bought at a Georgian registrar.
+   - Ask Agruni for a subdomain, for example `unihub.agruni.edu.ge`. Only if the university agrees. Then the DNS (the internet's address book) belongs to the university, not to Saba's Cloudflare, and steps 3, 6 and 7 need their IT team.
+   - See `../_shared/standards/new-domain.md`, step 1.
+2. **HUMAN: Vercel plan.** Vercel Hobby (free) is for non-commercial use only. If UniHub starts to earn money (ads, paid features, a paid contract with the university), it needs **Pro**. See `../_shared/standards/web-basics.md`, "Rules".
+3. **AUTO: put the domain on Cloudflare DNS** (`new-domain.md`, step 2). For a `.ge`, Saba first points the nameservers to Cloudflare at the registrar (HUMAN).
+4. **Prepare the move before you switch.** UniHub-specific, because the extension and Google login are tied to the address:
+   - **AUTO (code):** add the new address to `extension/manifest.json` (the `sync.js` content script `matches` and `externally_connectable`) and to `extension/popup.html`. Keep the old address in the lists too. Bump the version. Run `npm run package:extension`.
+   - **BROWSER:** upload the new extension zip in the Chrome Web Store developer console. **HUMAN:** wait for Google's review. Switch the address only after the new version is live.
+   - **BROWSER:** in Google Cloud project `unischedule-490612`, add `https://<new address>/api/auth/callback/google` to the OAuth client's allowed redirect addresses, and the new address to its allowed origins. Without this, Google sign-in breaks.
+   - **AUTO:** set `NEXTAUTH_URL` to the new address in Vercel. Update the address in `src/app/privacy/page.tsx` and `.claude/skills/update-subject-map.md`.
+5. **BROWSER + AUTO: connect the domain to Vercel** (`new-domain.md`, step 3). Add it in the `unihub` project's Domains page, then add the CNAME records in Cloudflare, **DNS-only (grey cloud)**. Redirect `unihub-edu.vercel.app` to the new address, so the two don't compete in Google (`web-basics.md`, "Rules").
+6. **AUTO + HUMAN: email in.** Cloudflare Email Routing: `hello@` and `support@` (a product with users) and a catch-all, to Saba's inbox. Check the existing MX records first (MX = the record that says which server receives mail). HUMAN: verify the inbox once if it's new. Then **AUTO:** change `VAPID_SUBJECT` in Vercel to `mailto:hello@<domain>`, instead of Saba's student email. See `../_shared/standards/email.md`.
+7. **BROWSER: DMARC** (`new-domain.md`, step 6). In Cloudflare: zone → Email → DMARC Management → Enable. It starts at `p=none`. UniHub sends no email today (no mail library in the code, checked 2026-10-08). So after 2–4 clean weeks, tighten it, and use `p=reject` if the domain will never send mail (`email.md`, "DMARC").
+8. **Skip Resend for now.** UniHub sends no email. Add Resend only if a feature starts sending mail (`new-domain.md`, step 7).
+9. **AUTO (code): site basics** (`new-domain.md`, step 8; `web-basics.md`). In Next.js:
+   - `src/app/robots.ts`: allow `/` and `/privacy`; block `/dashboard`, `/api`, `/setup`, `/onboarding` (they need login or are private).
+   - `src/app/sitemap.ts`: `/` and `/privacy` (the only public pages).
+   - In `src/app/layout.tsx`: `metadataBase` and a canonical address, plus link-preview tags (og/twitter) with the final address.
+   - A real 404 page.
+   - The site is Georgian only, so no `alternates.languages` is needed.
+10. **BROWSER + AUTO: Cloudflare Web Analytics** (`new-domain.md`, step 9). BROWSER: Web Analytics → Add a site → type the hostname → the option for a site that isn't on Cloudflare (Vercel is DNS-only) → "Enable with JS Snippet installation". AUTO (code): add the snippet to `src/app/layout.tsx` (with Next's `<Script>`). There is no Content-Security-Policy today, so nothing else to change. It uses no cookies, so no cookie banner is needed. Consider one line about it in the privacy page.
+11. **Search Console** (`new-domain.md`, step 11):
+    - **a. With an own domain:** AUTO with `node ../_shared/tools/google.mjs`:
+      1. `verify-token <domain>`, then add that TXT value at the domain root in Cloudflare.
+      2. `verify <domain>`.
+      3. `add-owner <domain> ssjanelidze@gmail.com`.
+      4. `sc-add <domain>`.
+      5. `sitemap <domain> https://<domain>/sitemap.xml`.
+      6. BROWSER, once: open the property as Saba and click **"Verify your ownership"**.
+      7. BROWSER: "Inspect any URL" → home page → **"Request indexing"**.
+
+      Keep the TXT record forever.
+    - **b. If it stays on `.vercel.app`:** a Domain property is not possible (nobody can add DNS records to `vercel.app`). `google.mjs` can't help either: it only does DNS-TXT checks and Domain properties (checked 2026-10-08). Instead:
+      1. BROWSER: Saba adds a **URL-prefix** property `https://unihub-edu.vercel.app/` in Search Console and picks the **HTML file** check.
+      2. AUTO: put that file in `public/` and deploy (a push to `master`; ask Saba first).
+      3. BROWSER: click Verify, submit the sitemap, and request indexing for the home page.
+12. **BROWSER: Sentry error tracking** (`web-basics.md`, "Sentry set-up per stack"). Run `npx @sentry/wizard@latest -i nextjs` (it opens a browser login). One Sentry project, `unihub`. Set `tunnelRoute` (so ad blockers don't drop error reports). Put `SENTRY_AUTH_TOKEN` in Vercel. Keep `tracesSampleRate` low (0.1). Record replays only on errors. EMIS proxy errors are the most useful thing to catch.
+13. **Uptime: skip unless Saba picks UniHub.** Sentry gives only 1 free uptime monitor for the whole workspace. It's better used on the most important site (`new-domain.md`, step 12).
+14. **AUTO: speed baseline** (`new-domain.md`, step 13). Run `node ../_shared/tools/google.mjs psi https://<address>/` for `/` and `/privacy`. The other pages need login, so PageSpeed can't test them. Save the scores here.
+15. **AUTO, 3–7 days later:** check the sitemap status and whether the home page is indexed. Report (`new-domain.md`, step 14).
+16. **AUTO: update the registry**: `../_shared/registry/projects.md`, plus `domains.md` if there is a domain. Then update this file.
+
+Not needed for UniHub: Google Business Profile (no physical place), `brain/` and social accounts (no marketing yet), AI-crawler settings (the Vercel records are DNS-only, so Cloudflare's crawler blocking doesn't apply).
+
+## Log (newest first)
+- **2026-10-08:** light setup (agent docs) added; GitHub homepage link fixed. Added `AGENTS.md` and `STATUS.md`. `CLAUDE.md` now holds only Claude-specific notes. The project facts from the old `CLAUDE.md` moved into `AGENTS.md` and were re-checked against the code (cache life, EMIS whitelist size, file layout). The open problems above were found during this check.
+- **2026-04-18:** last code work. EMIS fixes: reject expired tokens everywhere, extension 1.2.3 (`3e08e68`); fix a page-load race between `sync.js` and the cookie check (`a3c0c9b`).
