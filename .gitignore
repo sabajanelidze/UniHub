@@ -12,3 +12,5 @@ dist/
 test-results/
 playwright-report/
 .playwright-user-data/
+# Local Claude Code settings (can hold tokens; never commit)
+.claude/settings.local.json
