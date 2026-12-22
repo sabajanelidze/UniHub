@@ -53,7 +53,7 @@ Checked against the code on 2026-10-08.
 | `brain/` | `product.md` (what UniHub is and what matters most) and `brand-voice.md` (read before writing any text a student sees). |
 | `decisions/` | One file per real choice. Only Saba accepts one. |
 | `private/` | Marketing, strategy, feedback, watch reports. **Not in git**, because the repo is public. Only in the main folder, never in a worktree. |
-| `.github/workflows/checks.yml` | Runs lint, typecheck, tests and build on every push. |
+| `.github/workflows/checks.yml` | Meant to run lint, typecheck, tests and build on every push. GitHub does not start it yet (`STATUS.md`), so run them yourself. |
 | `ANALYSIS.md` | Design notes from 2026-03-31: extension flow, settings page, grades page. |
 | `openspec/` | OpenSpec (a "write the spec first, then build" planning tool): `config.yaml` and one change, `changes/student-portal-v2/`. |
 | `.claude/` | Claude Code settings, commands and skills. See `CLAUDE.md`. |
