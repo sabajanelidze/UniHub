@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDriveClient } from '@/lib/google-auth';
+import { discoverSheetUrls } from '@/lib/sheets/discover-urls';
 import { readFileCache, writeFileCache } from '@/lib/sheets/persistent-cache';
 import * as XLSX from 'xlsx';
 import type { Lecture } from '@/types';
 
-const LECTURE_FILE_ID = process.env.LECTURE_SHEET_ID || '1PY7AyDut0EjvzIW6C6bLH-2iFYIbLVau';
+export const maxDuration = 60;
+
 const CACHE_TTL = 7 * 24 * 60 * 60 * 1000; // 7 days
 const TARGET_SHEET = 'Total Schedule as a List';
-const FILE_CACHE = 'lectures.json';
+const FILE_CACHE = 'lectures-v2.json';
 
 let cachedData: { lectures: Lecture[]; timestamp: number } | null = null;
 
@@ -56,9 +58,10 @@ async function fetchLectures(): Promise<Lecture[]> {
   }
 
   console.log('[lectures] Downloading xlsx from Drive...');
+  const { lectureSheetId } = await discoverSheetUrls();
   const drive = getDriveClient();
   const file = await drive.files.get(
-    { fileId: LECTURE_FILE_ID, alt: 'media' },
+    { fileId: lectureSheetId, alt: 'media' },
     { responseType: 'arraybuffer' }
   );
 
@@ -114,6 +117,8 @@ async function fetchLectures(): Promise<Lecture[]> {
   }
 
   console.log(`[lectures] Parsed ${lectures.length} lectures`);
+  if (lectures.length === 0) throw new Error('No lectures found in the lecture file');
+
   cachedData = { lectures, timestamp: Date.now() };
   writeFileCache(FILE_CACHE, lectures);
   console.log(`[lectures] Cached ${lectures.length} lectures to memory + file`);
@@ -140,7 +145,6 @@ export async function GET(request: NextRequest) {
     });
   } catch (err) {
     console.error('[lectures] Error:', err instanceof Error ? err.message : err);
-    const message = err instanceof Error ? err.message : 'Failed to fetch lectures';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: 'Lecture data unavailable' }, { status: 502 });
   }
 }

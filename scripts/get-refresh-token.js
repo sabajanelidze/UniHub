@@ -3,8 +3,9 @@
  * Run: node scripts/get-refresh-token.js
  *
  * 1. Opens browser for you to sign in with your @agruni.edu.ge account
- * 2. After sign-in, prints the refresh token
- * 3. Copy it to .env.local as GOOGLE_REFRESH_TOKEN
+ * 2. After sign-in, saves the token in .env.local as GOOGLE_REFRESH_TOKEN
+ *    (it is never printed)
+ * 3. Copy that value to Vercel (project unihub, Environment Variables)
  */
 
 const http = require('http');
@@ -37,7 +38,6 @@ const authUrl = oauth2Client.generateAuthUrl({
   prompt: 'consent',
   scope: [
     'https://www.googleapis.com/auth/drive.readonly',
-    'https://www.googleapis.com/auth/spreadsheets.readonly',
   ],
 });
 
@@ -59,22 +59,23 @@ const server = http.createServer(async (req, res) => {
     if (code) {
       try {
         const { tokens } = await oauth2Client.getToken(code);
+        if (!tokens.refresh_token) throw new Error('Google sent no refresh token');
+
+        const line = 'GOOGLE_REFRESH_TOKEN=' + tokens.refresh_token;
+        const updated = /^GOOGLE_REFRESH_TOKEN=.*$/m.test(envContent)
+          ? envContent.replace(/^GOOGLE_REFRESH_TOKEN=.*$/m, () => line)
+          : envContent.trimEnd() + '\n' + line + '\n';
+        fs.writeFileSync(envPath, updated);
 
         res.writeHead(200, { 'Content-Type': 'text/html' });
         res.end(`
           <h1 style="color: green;">Success!</h1>
-          <p>Refresh token has been printed in the terminal.</p>
+          <p>The new key is saved in .env.local.</p>
           <p>You can close this tab.</p>
         `);
 
-        console.log('\n========================================');
-        console.log('SUCCESS! Here is your refresh token:');
-        console.log('========================================\n');
-        console.log(tokens.refresh_token);
-        console.log('\n========================================');
-        console.log('Add this to .env.local as:');
-        console.log('GOOGLE_REFRESH_TOKEN=' + tokens.refresh_token);
-        console.log('========================================\n');
+        console.log('Saved the new GOOGLE_REFRESH_TOKEN in .env.local.');
+        console.log('Now copy its value to Vercel and redeploy.');
 
         server.close();
         process.exit(0);
@@ -99,6 +100,6 @@ server.listen(3000, () => {
   console.log(authUrl + '\n');
 
   // Open browser
-  const cmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'start' : 'xdg-open';
+  const cmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'start ""' : 'xdg-open';
   open(`${cmd} "${authUrl}"`);
 });

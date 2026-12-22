@@ -9,6 +9,7 @@ import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { useSchedule } from '@/hooks/use-schedule';
 import { useUserGroup } from '@/hooks/use-user-group';
 import { useEmisSubjects } from '@/hooks/use-emis-subjects';
+import { LoadError } from '@/components/load-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Lecture } from '@/types';
 import {
@@ -41,6 +42,7 @@ export default function SchedulePage() {
     rawLectures,
     lectures: emisFilteredLectures,
     loading,
+    error,
     hasNoData,
     refetch,
   } = useSchedule(emisSubjects, { fetchAll: true });
@@ -214,6 +216,9 @@ export default function SchedulePage() {
 
       <div className="p-4 lg:p-8">
         {/* View mode tabs */}
+        {error ? (
+          <LoadError onRetry={refetch} />
+        ) : (
         <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'my' | 'search' | 'group')} className="mb-6">
           <TabsList className="grid w-full max-w-md grid-cols-3">
             <TabsTrigger value="my">ჩემი ცხრილი</TabsTrigger>
@@ -310,6 +315,7 @@ export default function SchedulePage() {
             )}
           </TabsContent>
         </Tabs>
+        )}
       </div>
     </div>
   );

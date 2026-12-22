@@ -36,7 +36,7 @@ Checked against the code on 2026-10-08.
 | `src/app/privacy/` | Privacy policy page (Georgian). |
 | `src/app/dashboard/` | The logged-in app. `layout.tsx` holds the sidebar (desktop), the bottom nav (mobile) and the login check. Pages: home (today's lectures, next exams, GPA, quick links), `schedule/` (week grid, 3 view modes), `exams/` (list with search and filters, grouped by date), `grades/` (grades + GPA from EMIS, or a set-up prompt), `conspects/` (+ `upload/`), `billing/` (ფინანსები: tuition, grants, payments from EMIS), `settings/` (profile, theme, about, sign-out). |
 | `src/app/api/` | Server routes (code that runs on Vercel, not in the browser): `auth/[...nextauth]` (Google login), `sheets/exams`, `sheets/lectures`, `emis/token` (POST/GET/DELETE: keeps the EMIS token in a cookie), `emis/proxy` (forwards allowed calls to EMIS), `discover` (finds the current sheet links on agruni.edu.ge), `push/subscribe`, `push/send`, `conspects` (+ `[id]`, `[id]/vote`), `upload`. |
-| `src/lib/` | Shared logic: `auth.ts` (NextAuth set-up), `google-auth.ts` (Google access through Saba's university account, with a service account as backup), `subject-matcher.ts`, `group-decoder.ts`, `exam-types.ts` (reads Georgian exam types), `schedule-utils.ts`, `storage.ts` (browser storage keys), `sheets/` (Google Sheets parsing and caches), `db/` (database schema and client). |
+| `src/lib/` | Shared logic: `auth.ts` (NextAuth set-up), `google-auth.ts` (Google Drive access through Saba's university account, for the lecture file only), `subject-matcher.ts`, `group-decoder.ts`, `exam-types.ts` (reads Georgian exam types), `schedule-utils.ts`, `storage.ts` (browser storage keys), `sheets/` (Google Sheets parsing and caches), `db/` (database schema and client). |
 | `src/hooks/` | React hooks: `use-emis.ts`, `use-emis-subjects.ts`, `use-exams.ts`, `use-schedule.ts`, `use-user-group.ts`. |
 | `src/components/` | `ui/` (shadcn/ui parts), `layout/` (extension banner and modal), `onboarding/`, `auth/`, `theme-provider.tsx`. |
 | `src/data/subject-map.json` | A list that maps subject names between the exam sheet, the lecture sheet and EMIS. Refresh it each new semester. |
@@ -60,7 +60,7 @@ Checked against the code on 2026-10-08.
 - `npm run lint`: runs `next lint`. **ESLint is not set up yet.** There is no ESLint config file, so the first run asks a set-up question. Don't let it add a config without Saba's OK.
 - **Tests:** there is no `test` script. The only test is `node scripts/e2e-extension-test.mjs`. It uses Playwright to check the extension's "log in to EMIS, then come back to UniHub" flow against fake local copies of both sites. It opens a real browser window (extensions need one).
 - `npm run package:extension`: builds `dist/unihub-extension-<version>.zip` for upload to the Chrome Web Store. It needs `bash` and `zip`. Git Bash on the PC has no `zip` (checked 2026-10-08), so run it on the Mac, or install `zip` first.
-- `node scripts/get-refresh-token.js`: one-time Google set-up. It opens a Google sign-in for the `@agruni.edu.ge` account and prints a refresh token (a long-lived Google login key). Put it in `.env.local` as `GOOGLE_REFRESH_TOKEN`. It reads `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from `.env.local`.
+- `node scripts/get-refresh-token.js`: one-time Google set-up. It opens a Google sign-in for the `@agruni.edu.ge` account and saves a refresh token (a long-lived Google login key) in `.env.local` as `GOOGLE_REFRESH_TOKEN`. It never prints it. Then copy it to Vercel. It reads `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from `.env.local`, and needs port 3000 free.
 - **Deploy:** Vercel project `unihub` (team `janelas-projects-f87aa52d`), connected to GitHub. Every push to `master` builds and publishes production. Checked 2026-10-08: production runs commit `a3c0c9b`, the latest commit. Plan: free Hobby tier (from the old notes; not re-checked).
 - **Deploy safety:** never run the `vercel` CLI from the repo root without naming the project. Do a dry run or a preview first. See `../_shared/standards/repo-conventions.md`.
 - **Extension release:** bump `version` in `extension/manifest.json`, run `npm run package:extension`, then upload the zip in the Chrome Web Store developer console (https://chrome.google.com/webstore/devconsole). Google reviews each version before users get it.
@@ -70,11 +70,8 @@ The real values live in Vercel (project `unihub` → Settings → Environment Va
 
 | Name | What it's for |
 |---|---|
-| `EXAM_SHEET_ID` | The Google Sheet with the exam schedule. |
-| `LECTURE_SHEET_ID` | The Google Drive file (an `.xlsx`) with the lecture schedule. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The Google OAuth client (OAuth = the "Sign in with Google" system). Used for student sign-in and for reading Sheets/Drive. Google Cloud project `unischedule-490612`. |
 | `GOOGLE_REFRESH_TOKEN` | A long-lived Google key from Saba's student account `sjane2021@agruni.edu.ge`. It lets the server read the lecture file, which only university accounts can open. |
-| `GOOGLE_SERVICE_ACCOUNT_KEY_PATH` | Local only: the path to a Google service-account key file (a robot Google account). Backup way to read the exam sheet. |
 | `NEXTAUTH_URL` | The site's own address: `http://localhost:3000` locally, the live address on Vercel. |
 | `AUTH_SECRET` | NextAuth's signing secret. NextAuth reads it by itself; our code doesn't name it. |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web push keys. VAPID is the key pair that proves push messages come from us. `VAPID_SUBJECT` is a `mailto:` contact address. |
@@ -115,17 +112,17 @@ Next.js 14.2 (App Router) · TypeScript · Tailwind CSS v3 · shadcn/ui ("base-n
 - Flow: not logged in → `/`. No group chosen yet → `/onboarding`. Otherwise → `/dashboard`. The dashboard login check is in `src/app/dashboard/layout.tsx` (checked).
 
 ### Data pipeline
-- **Exams:** Google Sheets API v4 `batchGet`. About 4 API calls read all 166 tabs, about 1,693 exams. Tab names are dates (`DD/MM`), which become real dates.
+- **Exams:** two public Google Sheets (midterms and finals), downloaded as `.xlsx` with no login (`src/lib/sheets/fetch-exams.ts`). Tab names are dates (`DD/MM`, exported as `DDMM`). The year comes from the link label on agruni.edu.ge.
 - **Lectures:** the Drive API downloads the `.xlsx` file. The code reads the sheet "Total Schedule as a List". About 1,741 lectures.
 - **Caching:** 3 layers. 1) In memory, 2) a file cache (`data/*.json` locally, `/tmp` on Vercel, where it only lasts while the same server copy stays "warm"), 3) the Google API. Cache life (checked): 24 hours by default, 7 days for lectures. (The old notes said 1 hour; that is out of date.)
 - **Subject matching** (`src/lib/subject-matcher.ts`): exact match first, then Roman ↔ Arabic numbers (e.g. "II" = "2"), then without the text in brackets. Theory classes win over lab classes.
-- **Sheet discovery** (`/api/discover`): reads agruni.edu.ge to find the current sheet links.
+- **Sheet discovery** (`src/lib/sheets/discover-urls.ts`): finds the current sheets on agruni.edu.ge by their Georgian link labels. If the page fails, it uses the known IDs in that file (update them each semester). `/api/discover` shows the result.
 
 ### Google set-up
 - OAuth client: Google Cloud project `unischedule-490612` (client ID starts with `414032735105-`).
 - Scopes (permissions asked for): `spreadsheets.readonly`, `drive.readonly`, `userinfo.profile`, `userinfo.email`.
 - The refresh token comes from `sjane2021@agruni.edu.ge`. It is needed for the lecture file, which only university accounts can open.
-- A service account reads the exam sheet (the sheet is public; the Sheets API is more reliable than the older "gviz" export).
+- The exam sheets are public, so they need no Google key.
 
 ### Group codes
 A group code says the faculty, the start year and the group number. Example: `con24-01` = Civil Engineering, started 2024, group 1. Decoder: `src/lib/group-decoder.ts`.

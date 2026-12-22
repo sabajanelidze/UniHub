@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useExams } from "@/hooks/use-exams";
 import { useUserGroup } from "@/hooks/use-user-group";
 import { useEmisSubjects } from "@/hooks/use-emis-subjects";
+import { LoadError } from "@/components/load-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Exam, ExamType } from "@/types";
 
@@ -119,7 +120,7 @@ export default function ExamsPage() {
   const [selectedTypes, setSelectedTypes] = useState<ExamTypeKey[]>([]);
   const { group } = useUserGroup();
   const { subjectNames: emisSubjects } = useEmisSubjects();
-  const { exams, loading } = useExams(group?.groupCode || null, "agruni", emisSubjects);
+  const { exams, loading, error, refetch } = useExams(group?.groupCode || null, "agruni", emisSubjects);
 
   const filteredExams = useMemo(() => {
     return exams
@@ -216,7 +217,9 @@ export default function ExamsPage() {
       </header>
 
       <div className="px-4 py-6 lg:px-8">
-        {filteredExams.length === 0 ? (
+        {error ? (
+          <LoadError onRetry={refetch} />
+        ) : filteredExams.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <div className="rounded-full bg-muted p-4">
               <Search className="size-8 text-muted-foreground" />

@@ -66,13 +66,13 @@ export function parseExamType(subjectName: string): ParsedExamType {
     const cleanName = parenMatch[1].trim();
     const label = parenMatch[2].trim();
 
-    // Midterm: შუალედური, შუალედური N, შუალედური გამოცდა
-    if (/^შუალედური(\s+\d+)?(\s+გამოცდა)?$/.test(label)) {
+    // Midterm: შუალედური, შუალედური N, შუალედური გამოცდა, შუალედური გამოცდა N
+    if (/^შუალედური(\s*\d+)?(\s+გამოცდა)?(\s*\d+)?$/.test(label)) {
       return { type: ExamType.Midterm, label, cleanName };
     }
 
-    // Final: ფინალური, ფინალური გამოცდა
-    if (/^ფინალური(\s+გამოცდა)?$/.test(label)) {
+    // Final: ფინალური, ფინალური გამოცდა, ფინალური გამოცდა-ნაწილი1
+    if (/^ფინალური(\s+გამოცდა)?(\s*-?\s*ნაწილი\s*\d+)?$/.test(label)) {
       return { type: ExamType.Final, label, cleanName };
     }
 

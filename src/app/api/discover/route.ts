@@ -11,7 +11,7 @@ const CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
 /**
  * GET /api/discover
  *
- * Scrapes agruni.edu.ge for current Google Sheets URLs and caches
+ * Finds the current Google Sheets on agruni.edu.ge and caches
  * the result for 24 hours.
  */
 export async function GET() {

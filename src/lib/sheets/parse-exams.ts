@@ -1,4 +1,3 @@
-import Papa from 'papaparse';
 import type { Exam } from '@/types';
 import { ExamType } from '@/types';
 import { parseExamType } from '@/lib/exam-types';
@@ -54,11 +53,13 @@ function parseTimeRange(timeStr: string): {
 
 /**
  * Maps a university name from the sheet to a normalized key.
+ * Returns null for others (the sheet also lists the "Culinary" school).
  */
-function normalizeUniversity(raw: string): 'agruni' | 'freeuni' {
+function normalizeUniversity(raw: string): 'agruni' | 'freeuni' | null {
   const lower = raw.trim().toLowerCase();
-  if (lower.includes('freeuni') || lower.includes('free')) return 'freeuni';
-  return 'agruni';
+  if (lower.includes('free')) return 'freeuni';
+  if (!lower || lower.includes('agruni')) return 'agruni';
+  return null;
 }
 
 /**
@@ -105,20 +106,16 @@ function isValidGroupCode(code: string): boolean {
  *
  * @param rows - Array of row arrays from spreadsheets.values.get
  * @param tabName - The sheet tab name (used for ID generation)
- * @param tabDate - Pre-parsed date from the tab name
+ * @param dateStr - ISO date of the tab, e.g. "2026-10-08"
  */
 export function parseExamRows(
-  rows: string[][],
+  rows: unknown[][],
   tabName: string,
-  tabDate: Date | null
+  dateStr: string
 ): Exam[] {
   if (!rows || rows.length === 0) {
     return [];
   }
-
-  const dateStr = tabDate
-    ? tabDate.toISOString().split('T')[0]
-    : '';
 
   const exams: Exam[] = [];
 
@@ -145,32 +142,42 @@ export function parseExamRows(
     if (!timeRange) continue;
 
     // Parse subject and exam type
-    const { type: examType, label: examTypeLabel, cleanName: subjectClean } =
-      parseExamType(subjectCell.trim());
+    const parsedType = parseExamType(subjectCell.trim());
+    const { cleanName: subjectClean } = parsedType;
+    let { type: examType, label: examTypeLabel } = parsedType;
+
+    // Retakes are often marked only in the groups column
+    const retake = groupsCell.match(/[^,\n]*აღდგენა/);
+    if (retake && examType === ExamType.Unknown) {
+      examType = ExamType.Retake;
+      examTypeLabel = retake[0].trim();
+    }
 
     // Parse lecturers (comma-separated)
     const lecturers = lecturerCell
       ? String(lecturerCell).split(',').map((l) => l.trim()).filter(Boolean)
       : [];
 
-    // Parse groups: split by comma, filter for valid group codes
+    // Parse groups: drop subgroup notes like "(ჯგ 01, ჯგ 02)" first, because
+    // they contain commas, then keep the valid group codes
     const groups = groupsCell
-      ? String(groupsCell).split(',').map((g) => g.trim()).filter(Boolean).filter(isValidGroupCode)
-      : [];
+      .replace(/\([^)]*\)?/g, '')
+      .split(/[,\n]/)
+      .map((g) => g.trim())
+      .filter(isValidGroupCode);
 
     // Parse university
-    const university = universityCell
-      ? normalizeUniversity(String(universityCell))
-      : 'agruni';
+    const university = normalizeUniversity(universityCell);
+    if (!university) continue;
 
     // Parse student count
     const studentCount = studentCountCell
       ? parseInt(studentCountCell.trim(), 10) || 0
       : 0;
 
-    // Generate deterministic ID
+    // Groups are part of the ID: the same subject can have two exams at once
     const id = hashId(
-      `${dateStr}-${timeRange.startTime}-${subjectCell.trim()}`
+      `${dateStr}-${timeRange.startTime}-${subjectCell.trim()}-${groupsCell.trim()}`
     );
 
     exams.push({
@@ -191,45 +198,4 @@ export function parseExamRows(
   }
 
   return exams;
-}
-
-/**
- * Parses a CSV string from an exam sheet tab into an array of Exam objects.
- * Kept for backward compatibility. Internally delegates to parseExamRows.
- *
- * @param csvText - Raw CSV text
- * @param tabName - The sheet tab name (used to derive the exam date)
- * @param tabDate - Optional pre-parsed date from the tab name
- */
-export function parseExamCSV(
-  csvText: string,
-  tabName: string,
-  tabDate?: Date | null
-): Exam[] {
-  const parsed = Papa.parse<string[]>(csvText, {
-    header: false,
-    skipEmptyLines: true,
-  });
-
-  if (!parsed.data || parsed.data.length === 0) {
-    return [];
-  }
-
-  // If tabDate not provided, try to parse from tabName (DD/MM format)
-  let resolvedDate = tabDate ?? null;
-  if (!resolvedDate) {
-    const match = tabName.trim().match(/^(\d{1,2})\/(\d{1,2})$/);
-    if (match) {
-      const day = parseInt(match[1], 10);
-      const month = parseInt(match[2], 10);
-      const now = new Date();
-      const currentYear = now.getFullYear();
-      const sep15 = new Date(currentYear, 8, 15);
-      const academicYearStart = now < sep15 ? currentYear - 1 : currentYear;
-      const resolvedYear = month >= 9 ? academicYearStart : academicYearStart + 1;
-      resolvedDate = new Date(resolvedYear, month - 1, day);
-    }
-  }
-
-  return parseExamRows(parsed.data, tabName, resolvedDate);
 }

@@ -16,6 +16,7 @@ import {
   ChevronRight,
   Loader2,
 } from "lucide-react";
+import { LoadError } from "@/components/load-error";
 import { cn } from "@/lib/utils";
 import { useSchedule } from "@/hooks/use-schedule";
 import { useUserGroup } from "@/hooks/use-user-group";
@@ -223,8 +224,8 @@ function GpaCard() {
 export default function DashboardPage() {
   const { data: session } = useSession();
   const { group } = useUserGroup();
-  const { exams, loading: examsLoading } = useExams(group?.groupCode || null);
-  const { lectures, loading: lecturesLoading } = useSchedule();
+  const { exams, loading: examsLoading, error: examsError, refetch: refetchExams } = useExams(group?.groupCode || null);
+  const { lectures, loading: lecturesLoading, error: lecturesError, refetch: refetchLectures } = useSchedule();
   const [currentDate, setCurrentDate] = useState<string>("");
 
   useEffect(() => {
@@ -249,7 +250,7 @@ export default function DashboardPage() {
 
   // Upcoming exams (next 3)
   const upcomingExams = exams
-    .filter((e) => new Date(e.date) >= today)
+    .filter((e) => daysUntil(new Date(e.date)) >= 0)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .slice(0, 3);
 
@@ -302,6 +303,8 @@ export default function DashboardPage() {
                     />
                   ))}
                 </div>
+              ) : lecturesError ? (
+                <LoadError onRetry={refetchLectures} />
               ) : todayLectures.length === 0 ? (
                 <p className="py-8 text-center text-muted-foreground">
                   დღეს ლექციები არ არის
@@ -358,6 +361,8 @@ export default function DashboardPage() {
                     />
                   ))}
                 </div>
+              ) : examsError ? (
+                <LoadError onRetry={refetchExams} />
               ) : upcomingExams.length === 0 ? (
                 <p className="py-8 text-center text-muted-foreground">
                   მომავალი გამოცდები არ არის

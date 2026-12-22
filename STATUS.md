@@ -2,7 +2,7 @@
 
 > Read this at the start of every session. Update it at the end.
 > Rule: if it matters next session, write it here. Never put secret values here; write only where they live.
-> Last updated: **2026-10-08**
+> Last updated: **2026-12-22**
 
 ## Where we are
 - **Live:** https://unihub-edu.vercel.app. Checked 2026-10-08: the home page and `/privacy` answer (status 200).
@@ -14,13 +14,17 @@
 - **Older detailed tracker:** `docs/PROGRESS.md` (with `docs/v2-roadmap.md` and `openspec/changes/student-portal-v2/`). Kept for history; this file replaces it. Parts of it are out of date.
 
 ## Open problems (most important first)
+0. **Schedule and exam data is broken on the live site** (found 2026-12-22; failing since at least 2026-10-19). Google rejects the saved `GOOGLE_REFRESH_TOKEN` (`invalid_grant`), both on Vercel and in the local `.env.local`. Why is not known.
+   - **Exams: fixed and published 2026-12-22.** They now come from the public sheets and need no key.
+   - **Lectures: need a new key from Saba (HUMAN).** Run `node scripts/get-refresh-token.js`, sign in with the `@agruni.edu.ge` account, then copy the new `GOOGLE_REFRESH_TOKEN` from `.env.local` to Vercel and redeploy. The new lecture file has not been read yet, so its layout may have changed.
+   - **Then:** refresh `src/data/subject-map.json` (last done 2026-03-21). It needs the lecture names too.
 1. **Exam reminders (push notifications) don't work.** Checked in the code and on the live site, 2026-10-08:
    - No page registers the service worker (`public/sw.js`) or asks the browser for push permission. So no student can sign up for reminders. Nothing in `src/` calls `/api/push/subscribe`.
    - `/api/push/send` only accepts POST. Vercel cron jobs call the path with GET (Vercel's examples use a `GET` handler: https://vercel.com/docs/cron-jobs/manage-cron-jobs). A GET to the live route returns 405 ("method not allowed"). So the daily job fails.
    - Sign-ups are saved to `data/subscriptions.json` inside the app folder (`src/app/api/push/subscribe/route.ts`, line 5). On Vercel only `/tmp` can be written, and it is not kept. So sign-ups would be lost.
    - The code expects an hourly run ("hourly cron window", ±30 minutes around 1 week / 3 days / 1 day / 2 hours before an exam), but `vercel.json` runs it once a day. Check Vercel's plan limits before you make it hourly.
    - Fix (a code change, when active): decide first whether reminders are still wanted. If yes: register the service worker and a sign-up button, add a GET handler, keep sign-ups in the Neon database. If no: remove the routes and the cron entry.
-2. **`.claude/settings.local.json` could leak into the public repo.** It is not tracked, but it is also not in `.gitignore`, and it has an `env` block with an `NPM_TOKEN` entry (value not looked at). One `git add -A` would publish it. Fix: add `.claude/settings.local.json` to `.gitignore` (a 1-line change; needs Saba's OK). If the value is a real token, move it to a user environment variable (see `../_shared/standards/repo-conventions.md`, "Secrets").
+2. ~~`.claude/settings.local.json` could leak into the public repo.~~ Fixed 2026-10-08 (`6d11d92`): it is in `.gitignore`.
 3. **Search engines get no help.** `/robots.txt` and `/sitemap.xml` return 404 on the live site. The home page has no canonical tag (the tag that tells Google the one true address of a page). Checked 2026-10-08.
 4. **No error tracking and no analytics.** If the site breaks, or EMIS changes its API, nobody finds out. Nobody knows if students use it.
 5. **The live address is a `.vercel.app` address.** It is hard-coded in the Chrome extension (`extension/manifest.json`, `extension/popup.html`), in `src/app/privacy/page.tsx` and in `.claude/skills/update-subject-map.md`. Moving to an own domain needs a new extension version first (see the full setup list).
@@ -30,7 +34,6 @@
 
 ## Next steps
 - **Saba decides (HUMAN):** keep UniHub dormant, or make it active again? If active, is it a student side project or an official pilot with Agruni? This decides the domain, the Vercel plan and how much setup is worth it.
-- **Small and safe, even while dormant:** add `.claude/settings.local.json` to `.gitignore` (problem 2). Needs Saba's OK, because it changes a config file.
 - **When active:** first `npm install`, `npm audit` and `npm run build` on this machine. Then fix the exam reminders (problem 1) or remove them. Then work through "Full setup" below.
 
 ## Waiting on someone outside
@@ -86,5 +89,6 @@ An ordered checklist from the shared standards, made for UniHub. Markers: **AUTO
 Not needed for UniHub: Google Business Profile (no physical place), `brain/` and social accounts (no marketing yet), AI-crawler settings (the Vercel records are DNS-only, so Cloudflare's crawler blocking doesn't apply).
 
 ## Log (newest first)
+- **2026-12-22:** status check, then the data fix (see problem 0). The app picks the sheets by their labels on agruni.edu.ge, with this year's IDs as backup, and reads the midterm and final sheets together (578 Agruni exams, 2026-27). It understands this year's wording ("შუალედური გამოცდა 2", subgroups in brackets), skips the Culinary school, and pages show an error with a retry button instead of "no exams". Fixed: an exam today was hidden on the home page; a failed Google login wrote the key to Vercel's logs. Tested with a local build and the live sheets. Also found: 35 known security warnings in the live packages, 5 critical (Next.js, NextAuth); the Chrome store serves extension 1.2.3, 6 users. The extension test could not run: its Playwright browser is not installed on the PC.
 - **2026-10-08:** light setup (agent docs) added; GitHub homepage link fixed. Added `AGENTS.md` and `STATUS.md`. `CLAUDE.md` now holds only Claude-specific notes. The project facts from the old `CLAUDE.md` moved into `AGENTS.md` and were re-checked against the code (cache life, EMIS whitelist size, file layout). The open problems above were found during this check.
 - **2026-04-18:** last code work. EMIS fixes: reject expired tokens everywhere, extension 1.2.3 (`3e08e68`); fix a page-load race between `sync.js` and the cookie check (`a3c0c9b`).
