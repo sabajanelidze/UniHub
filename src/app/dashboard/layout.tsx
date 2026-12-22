@@ -22,6 +22,7 @@ import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { ExtensionBanner } from "@/components/layout/extension-banner";
 import { ExtensionModal } from "@/components/layout/extension-modal";
+import { ReminderSync } from "@/components/reminders/reminder-sync";
 
 const navItems = [
   { href: "/dashboard", label: "მთავარი", icon: LayoutDashboard },
@@ -197,6 +198,7 @@ export default function DashboardLayout({
         {children}
       </main>
       <ExtensionModal />
+      <ReminderSync />
     </div>
   );
 }

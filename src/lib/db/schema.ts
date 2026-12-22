@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, integer, boolean, uuid, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, integer, boolean, date, uuid, uniqueIndex } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
 export const users = pgTable("users", {
@@ -42,6 +42,17 @@ export const votes = pgTable(
     userConspectUnique: uniqueIndex("user_conspect_unique").on(table.userId, table.conspectId),
   })
 );
+
+/** One row per device that gets exam reminders. Created by db/push_subscriptions.sql */
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  endpoint: text("endpoint").primaryKey(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  groupCode: text("group_code").notNull(),
+  lastSentOn: date("last_sent_on"), // Tbilisi day of the last message
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
 
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({

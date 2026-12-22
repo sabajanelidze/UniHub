@@ -2,7 +2,7 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
       <h1 className="text-2xl font-bold mb-6">კონფიდენციალურობის პოლიტიკა / Privacy Policy</h1>
-      <p className="text-sm text-muted-foreground mb-8">ბოლო განახლება: 2026-03-21</p>
+      <p className="text-sm text-muted-foreground mb-8">ბოლო განახლება: 2026-12-22</p>
 
       <div className="space-y-6 text-sm leading-relaxed">
         <section>
@@ -35,6 +35,18 @@ export default function PrivacyPage() {
             EMIS სესიის მონაცემები გამოიყენება მხოლოდ UniHub-ზე ნიშნების, GPA-ს და
             აკადემიური ინფორმაციის საჩვენებლად. მონაცემები ინახება ლოკალურად თქვენს
             ბრაუზერში და UniHub-ის სერვერზე დაშიფრული httpOnly cookie-ს სახით (24 საათი).
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold mb-2">გამოცდების შეხსენებები</h2>
+          <p>
+            თუ შეხსენებებს ჩართავთ, ვინახავთ თქვენი მოწყობილობის შეტყობინებების მისამართს და
+            დაშიფვრის გასაღებებს, ჯგუფის კოდს და ბოლო შეხსენების თარიღს. ამ მონაცემებს
+            მხოლოდ გამოცდების შეხსენებების გასაგზავნად ვიყენებთ. შეტყობინებას თქვენს
+            მოწყობილობაზე აწვდის თქვენი ბრაუზერის მწარმოებელი კომპანია (მაგალითად, Google,
+            Apple ან Mozilla). როცა შეხსენებებს გამორთავთ ან პარამეტრებიდან ანგარიშიდან
+            გახვალთ, ამ მონაცემებს ვშლით.
           </p>
         </section>
 

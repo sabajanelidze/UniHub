@@ -1,48 +1,33 @@
-const CACHE_NAME = 'unihub-v2';
+// Shows exam reminders. It has no fetch handler on purpose: pages with grades
+// and payments must never be saved in the browser.
 
-self.addEventListener('install', (event) => {
+const EXAMS_PAGE = '/dashboard/exams';
+
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
+  // Older versions saved pages here.
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  // Network-first for everything — always get fresh content
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        // Cache successful GET responses for offline fallback
-        if (event.request.method === 'GET' && response.status === 200) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request))
+    caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
   );
 });
 
-// Push notification handler
 self.addEventListener('push', (event) => {
-  const data = event.data ? event.data.json() : {};
-  const title = data.title || 'UniHub';
-  const options = {
-    body: data.body || '',
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
-    data: data.url || '/exams',
-  };
-  event.waitUntil(self.registration.showNotification(title, options));
+  const { title, body } = event.data.json();
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      lang: 'ka',
+      icon: '/icons/icon-192.png',
+      tag: 'exam-reminders',
+      renotify: true, // Make a sound even if yesterday's message is still there.
+    })
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  event.waitUntil(clients.openWindow(event.notification.data || '/exams'));
+  event.waitUntil(self.clients.openWindow(EXAMS_PAGE));
 });

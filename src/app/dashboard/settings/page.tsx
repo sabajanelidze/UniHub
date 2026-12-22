@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 import { useUserGroup } from "@/hooks/use-user-group";
 import { decodeGroupCode, buildGroupCode, getFacultyByPrefix } from "@/lib/group-decoder";
 import { useEmis, EmisSessionExpiredError } from "@/hooks/use-emis";
+import { ExamReminders } from "@/components/reminders/exam-reminders";
+import { disableReminders } from "@/lib/reminders/device";
 
 type ThemeOption = "light" | "dark" | "system";
 
@@ -20,6 +22,17 @@ const themeOptions: { value: ThemeOption; label: string; icon: typeof Sun }[] = 
   { value: "dark", label: "მუქი", icon: Moon },
   { value: "system", label: "სისტემა", icon: Monitor },
 ];
+
+const SIGN_OUT_WAIT_MS = 3000;
+
+/** Stops reminders on this device first, so the next person here doesn't get them. */
+async function handleSignOut() {
+  await Promise.race([
+    disableReminders().catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, SIGN_OUT_WAIT_MS)),
+  ]);
+  await signOut({ callbackUrl: "/" });
+}
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
@@ -163,6 +176,8 @@ export default function SettingsPage() {
           </div>
         </div>
 
+        <ExamReminders groupCode={decoded ? displayGroup : undefined} />
+
         {/* About — simple dividers */}
         <div className="rounded-xl border border-border bg-card p-4 space-y-3 text-sm">
           <p className="text-xs font-medium text-muted-foreground uppercase">შესახებ</p>
@@ -179,7 +194,7 @@ export default function SettingsPage() {
         {/* Sign Out */}
         <Button
           variant="ghost"
-          onClick={() => signOut({ callbackUrl: "/" })}
+          onClick={handleSignOut}
           className="w-full justify-center gap-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
         >
           <LogOut className="size-4" />

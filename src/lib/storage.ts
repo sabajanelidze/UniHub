@@ -6,6 +6,7 @@ export const STORAGE_KEYS = {
   LECTURE_DATA: 'unischedule_lectures',
   MODAL_SKIP: 'unischedule_modal_skip',
   BANNER_CLOSED: 'unischedule_banner_closed',
+  REMINDER_SYNC: 'unihub_reminder_sync',
 } as const;
 
 /**

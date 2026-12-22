@@ -43,11 +43,12 @@ Checked against the code on 2026-10-08.
 | `src/types/` | TypeScript types: exam, lecture, group, Chrome APIs. |
 | `extension/` | The Chrome extension (Manifest V3, version 1.2.3). `content.js` reads the EMIS login token, `sync.js` hands it to the web app, `background.js` passes messages, `popup.html/js` shows the connection state, `icons/` has 16, 48 and 128 px icons. |
 | `scripts/` | `get-refresh-token.js`, `package-extension.sh`, `e2e-extension-test.mjs`, `watch.mjs` (read-only health check) (see "Run, check, deploy"). |
-| `public/` | Icons, `manifest.json` (makes the site installable as an app, a "PWA"), `sw.js` (service worker: a background script for offline use and push messages). |
+| `public/` | Icons, `manifest.json` (makes the site installable as an app, a "PWA"), `sw.js` (service worker: a background script, only for exam reminders; it must never save pages). |
 | `data/` | Local file cache (`exams.json`, `lectures.json`). Gitignored. |
 | `vercel.json` | Cache headers and the daily cron job (a timed task). |
 | `drizzle.config.ts` | Database tool config. Reads `DATABASE_URL`. |
 | `docs/` | Older docs. `PROGRESS.md` is the old progress tracker. Also `v2-roadmap.md`, `emis-research.md`, `phases/` (v1 build phases), `v0-prompts*.md` (design prompts). |
+| `db/` | SQL files that Saba runs by hand in Neon. |
 | `docs/monitoring.md`, `docs/research/` | Current: how errors and page views are tracked; research, one file per question. |
 | `brain/` | `product.md` (what UniHub is and what matters most) and `brand-voice.md` (read before writing any text a student sees). |
 | `decisions/` | One file per real choice. Only Saba accepts one. |
@@ -189,10 +190,14 @@ Conspects are lecture notes that students upload and share.
 - Features: upload, list, up/down votes.
 - Whether the database and the Blob store are set up in production: not checked (see `STATUS.md`).
 
-### Push notifications
-- Server parts exist: `/api/push/subscribe`, `/api/push/send`, the daily cron in `vercel.json` (07:00 UTC), and `public/sw.js`.
-- The plan: remind students 1 week, 3 days, 1 day and 2 hours before an exam.
-- On 2026-10-08 this was not working. See `STATUS.md`, open problems.
+### Exam reminders (push notifications)
+- One message per device each morning (cron at 04:00 UTC, 08:00-08:59 in Tbilisi) for exams today, in 1, 3 or 7 days. Why not hourly: `decisions/0002`.
+- Code: `src/lib/reminders/` (`digest.ts` picks exams and words the message, `send.ts` sends, `store.ts` database, `subscription.ts` checks sign-ups, `device.ts` runs in the browser), `src/components/reminders/`, `/api/push/subscribe`, `/api/push/send`.
+- Exams are matched by group code only. Exams without a group get no reminder.
+- `last_sent_on` in `push_subscriptions` stops a second message on the same day.
+- A new push key (VAPID) means every student must turn reminders on again (the card then shows "off"). Empty the table at the same time, or the daily run keeps failing on the old rows.
+- Rows are found by push address only. Never match them by `session.user.id`: NextAuth makes a new random id at every sign-in.
+- Table: `db/push_subscriptions.sql`. Live state: `STATUS.md`.
 
 ### Design system ("Emerald & Gold", made with v0.dev)
 - Primary color: emerald green (oklch hue 160). Accent: gold (oklch hue 85).
