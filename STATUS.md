@@ -14,8 +14,8 @@
 - **Older detailed tracker:** `docs/PROGRESS.md` (with `docs/v2-roadmap.md` and `openspec/changes/student-portal-v2/`). Kept for history; this file replaces it. Parts of it are out of date.
 
 ## Open problems (most important first)
-0. **Schedule and exam data is broken on the live site** (found 2026-12-22; failing since at least 2026-10-19). Google rejects the saved `GOOGLE_REFRESH_TOKEN` (`invalid_grant`), both on Vercel and in the local `.env.local`. Why is not known.
-   - **Exams: fixed and published 2026-12-22.** They now come from the public sheets and need no key.
+0. **The lecture schedule is broken on the live site; exams work again** (found 2026-12-22; failing since at least 2026-10-19). Google rejects the saved `GOOGLE_REFRESH_TOKEN` (`invalid_grant`), both on Vercel and in the local `.env.local`. Why is not known.
+   - **Exams: fixed and published 2026-12-22 (`5b8d8fa`), checked live: 578 Agruni exams.** They now come from the public sheets and need no key.
    - **Lectures: need a new key from Saba (HUMAN).** Run `node scripts/get-refresh-token.js`, sign in with the `@agruni.edu.ge` account, then copy the new `GOOGLE_REFRESH_TOKEN` from `.env.local` to Vercel and redeploy. The new lecture file has not been read yet, so its layout may have changed.
    - **Then:** refresh `src/data/subject-map.json` (last done 2026-03-21). It needs the lecture names too.
 1. **Exam reminders (push notifications) don't work.** Checked in the code and on the live site, 2026-10-08:
