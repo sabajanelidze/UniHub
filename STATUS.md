@@ -4,6 +4,8 @@
 > Rule: if it matters next session, write it here. Never put secret values here; write only where they live.
 > Last updated: **2026-12-22**
 
+> **Order of work: `ROADMAP.md`** (proposed 2026-12-22, waits for Saba's yes). Old plans moved to `docs/archive/`.
+
 ## Where we are
 - **Live:** https://unihub-edu.vercel.app. Checked 2026-10-08: the home page and `/privacy` answer (status 200).
 - **Stage:** live, but **dormant**. The last commit is from 2026-04-18 (`a3c0c9b`). Nobody has worked on it for about 6 months. How many students use it is unknown: there is no analytics.
@@ -11,7 +13,6 @@
 - **Chrome extension:** "UniHub EMIS Connector", version 1.2.4 on branch `feat/unihub-ge`. **Submitted to the Chrome Web Store 2026-12-22, status "Pending review"** (the store says up to several weeks); it publishes by itself when it passes. Until then the store serves 1.2.3.
 - **What the code has:** Google sign-in, onboarding, schedule, exams, grades and GPA (from EMIS, the university's student system), billing (from EMIS), and shared notes ("conspects": upload, list, votes). Whether the shared-notes database and file storage are set up in production: not checked.
 - **Workspace setup:** "light setup" done on 2026-10-08: `AGENTS.md`, `CLAUDE.md` (now Claude-only), `STATUS.md`. The GitHub homepage link now points to the live address. Not set up yet: own domain, Search Console, analytics, error tracking (Sentry). See "Full setup when this project becomes active" below.
-- **Older detailed tracker:** `docs/PROGRESS.md` (with `docs/v2-roadmap.md` and `openspec/changes/student-portal-v2/`). Kept for history; this file replaces it. Parts of it are out of date.
 
 ## Open problems (most important first)
 0. **The lecture schedule is broken on the live site; exams work again** (found 2026-12-22; failing since at least 2026-10-19). Google rejects the saved `GOOGLE_REFRESH_TOKEN` (`invalid_grant`), both on Vercel and in the local `.env.local`. Why is not known.
@@ -29,7 +30,7 @@
 4. **No error tracking and no analytics.** If the site breaks, or EMIS changes its API, nobody finds out. Nobody knows if students use it.
 5. **The live address is a `.vercel.app` address.** It is hard-coded in the Chrome extension (`extension/manifest.json`, `extension/popup.html`), in `src/app/privacy/page.tsx` and in `.claude/skills/update-subject-map.md`. Moving to an own domain needs a new extension version first (see the full setup list).
 6. **Code checks are thin.** ESLint has no config file, so `npm run lint` asks a set-up question. There are no unit tests; only the manual extension test `scripts/e2e-extension-test.mjs`.
-7. **Old docs are out of date.** `openspec/changes/student-portal-v2/tasks.md` has all 66 boxes unchecked, though much is built. `openspec/config.yaml` still says "indigo" and "i18n". `docs/PROGRESS.md` only says "v2 in progress". `AGENTS.md` now holds the checked facts.
+7. ~~Old docs are out of date.~~ Moved to `docs/archive/` and `openspec/changes/archive/` on 2026-12-22.
 8. **Dependencies are 6 months old.** Last update 2026-04-16. Next.js 14.2.35 and NextAuth v5 **beta**. Run `npm audit` and plan updates before new work.
 
 ## Next steps

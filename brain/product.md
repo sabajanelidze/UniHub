@@ -12,7 +12,10 @@ One Georgian web app, made for a phone, that shows all of it after a Google sign
 - lecture notes shared by students
 
 ## Who it is for
-Students of the Agricultural University of Georgia.
+Today: students of the Agricultural University of Georgia. Next: Free University, which uses the same EMIS.
+
+## Where it is going (Saba, 2026-12-22)
+One place for a student's whole university life, for any university in Georgia: timetable, exams, grades, payments, notes, groups, an AI helper. We get there in stages: `ROADMAP.md`. Useful tool first, community second, official agreements with universities third.
 
 ## What it is not
 - Not an official university system. No agreement is recorded in this repo.
