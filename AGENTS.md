@@ -2,7 +2,7 @@
 
 UniHub is a student portal for the Agricultural University of Georgia (Agruni, agruni.edu.ge). Students sign in with their `@agruni.edu.ge` Google account. They see their lecture schedule, exam dates, grades and GPA, tuition payments, and shared lecture notes. The whole interface is in Georgian.
 
-- **Live:** https://unihub-edu.vercel.app. The own domain `https://unihub.ge` opens the same site, but sign-in does not work there until `NEXTAUTH_URL` is switched (`STATUS.md`, "Full setup", step 4).
+- **Live:** https://unihub.ge. The old address `unihub-edu.vercel.app` redirects to it (temporary redirect in `next.config.mjs`; `/api` is left out on purpose).
 - **Code:** https://github.com/sabajanelidze/UniHub (public; the old `000Janela000` address redirects here repo, branch `master`).
 - **Who made it:** Saba, as an Agruni student. It started as a schedule and exam tracker and grew into a full student portal. The goal is to replace EMIS (the university's own student system, emis.campus.edu.ge) as the students' daily tool. Saba's portfolio describes it as a pilot with the university.
 - **Two parts:** the Next.js web app, and a Chrome extension called "UniHub EMIS Connector" (on the Chrome Web Store, ID `fhogblehhkpclmeoflmjpjcfldpmnlpa`).
@@ -79,7 +79,7 @@ The real values live in Vercel (project `unihub` → Settings → Environment Va
 |---|---|
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The Google OAuth client (OAuth = the "Sign in with Google" system). Used for student sign-in and for reading Sheets/Drive. Google Cloud project `unischedule-490612`. |
 | `GOOGLE_REFRESH_TOKEN` | A long-lived Google key from Saba's student account `sjane2021@agruni.edu.ge`. It lets the server read the lecture file, which only university accounts can open. |
-| `NEXTAUTH_URL` | The site's own address: `http://localhost:3000` locally, the live address on Vercel. |
+| `NEXTAUTH_URL` | The site's own address, for local runs and previews. **The live site ignores it:** `src/lib/auth.ts` sets `AUTH_URL` to `https://unihub.ge` in production, and that wins. The old value is still in Vercel and does no harm. |
 | `AUTH_SECRET` | NextAuth's signing secret. NextAuth reads it by itself; our code doesn't name it. |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web push keys. VAPID is the key pair that proves push messages come from us. `VAPID_SUBJECT` is a `mailto:` contact address. |
 | `CRON_SECRET` | Protects `/api/push/send`, so only the cron job can call it. |

@@ -10,7 +10,7 @@ Rules:
 - SABA = only Saba can do it. AGENT = an agent does it, with Saba's yes before a release.
 
 ## Stage 1: make what we have work
-1. **Move sign-in to `unihub.ge`** and redirect the old address. AGENT, after Saba's yes. It doesn't have to wait for the store's review of extension 1.2.4: until it passes, only the extension's 6 users lose grades and payments.
+1. ✅ **Move sign-in to `unihub.ge`** and redirect the old address. Done 2026-12-22. Left: a real sign-in by a student (SABA).
 2. **Lectures:** a new Google key (SABA: `node scripts/get-refresh-token.js`), then check the new lecture file and refresh the subject map (AGENT).
 3. **Exam reminders:** release `feat/exam-reminders` after step 1. SABA does the four steps in `STATUS.md` on that branch.
 4. **Security and updates:** update the main packages and do the open items in `private/notes/`. AGENT.
