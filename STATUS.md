@@ -14,7 +14,7 @@
 - **Older detailed tracker:** `docs/PROGRESS.md` (with `docs/v2-roadmap.md` and `openspec/changes/student-portal-v2/`). Kept for history; this file replaces it. Parts of it are out of date.
 
 ## Waiting for Saba's yes (2026-12-22)
-Two finished branches, on the PC only, in the worktree `.claude/worktrees/agent-flow`. Nothing is pushed, released or switched on.
+Two finished branches, pushed to GitHub on 2026-12-22 with Saba's yes (worktree on the PC: `.claude/worktrees/agent-flow`). Nothing is released or switched on.
 
 | Branch | What it holds |
 |---|---|
@@ -22,7 +22,7 @@ Two finished branches, on the PC only, in the worktree `.claude/worktrees/agent-
 | `feat/exam-reminders` (on top of the first) | Working exam reminders |
 
 **Saba decides:**
-1. Push both branches to GitHub (public), to get preview links and the first run of the checks.
+1. ~~Push both branches.~~ Done. The reminders preview built on Vercel, and Vercel ran the tests before the build.
 2. Accept `decisions/0001` (the flow and the release gate) and `decisions/0002` (one morning message instead of hourly).
 3. Release `feat/agent-flow` first, then `feat/exam-reminders`.
 4. Turn on the weekly `/watch` report (suggested: Monday 10:00 Tbilisi).
