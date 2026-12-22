@@ -9,7 +9,7 @@ export default function PrivacyPage() {
           <h2 className="text-lg font-semibold mb-2">UniHub EMIS Connector</h2>
           <p>
             UniHub EMIS Connector არის Chrome გაფართოება, რომელიც აკავშირებს UniHub-ს
-            (unihub-edu.vercel.app) საქართველოს აგრარული უნივერსიტეტის EMIS სისტემასთან
+            (unihub.ge) საქართველოს აგრარული უნივერსიტეტის EMIS სისტემასთან
             (emis.campus.edu.ge).
           </p>
         </section>

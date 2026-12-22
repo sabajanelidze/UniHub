@@ -12,13 +12,13 @@ Refreshes `src/data/subject-map.json` with current subjects from all sources.
 
 1. **Fetch exam subjects** from the live API:
    ```
-   curl -s "https://unihub-edu.vercel.app/api/sheets/exams?university=agruni"
+   curl -s "https://unihub.ge/api/sheets/exams?university=agruni"
    ```
    Extract all unique `subjectClean` values.
 
 2. **Fetch lecture subjects** from the live API:
    ```
-   curl -s "https://unihub-edu.vercel.app/api/sheets/lectures"
+   curl -s "https://unihub.ge/api/sheets/lectures"
    ```
    Extract all unique `subject` values.
 

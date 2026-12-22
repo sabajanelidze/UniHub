@@ -5,7 +5,7 @@
 import { exec } from "node:child_process";
 import { promisify } from "node:util";
 
-const SITE = "https://unihub-edu.vercel.app";
+const SITE = "https://unihub.ge";
 const REPO = "sabajanelidze/UniHub";
 const run = promisify(exec);
 
