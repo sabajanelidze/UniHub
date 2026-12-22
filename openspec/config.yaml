@@ -1,25 +1,22 @@
 schema: spec-driven
 
 context: |
-  Project: UniHub — Full student portal for Agricultural University of Georgia (agruni.edu.ge)
-  Tech stack: Next.js 14 (App Router), TypeScript strict, Tailwind CSS, shadcn/ui, lucide-react, papaparse, xlsx, date-fns, googleapis, google-auth-library, NextAuth.js v5, web-push, Service Worker (PWA)
-  Architecture: Next.js App Router with src/ directory, API routes for server-side data fetching
+  UniHub: student portal for the Agricultural University of Georgia. Live, public repo, free Vercel plan.
+  Read AGENTS.md (facts and rules), brain/product.md (what matters most) and STATUS.md first. They win over this file.
+  Stack: Next.js 14 App Router, TypeScript strict, Tailwind, shadcn/ui, NextAuth v5, Drizzle + Neon Postgres, Vitest.
   Key rules:
-    - Georgian language primary, English secondary (i18n via React context)
-    - All data flows through server-side API routes with 1-hour TTL cache (3 layers: memory → file → API)
-    - Exam schedule: Sheets API v4 batchGet (166 tabs, 1693 exams)
-    - Lecture schedule: Drive API downloads xlsx (1741 lectures)
-    - Authentication: NextAuth.js v5, Google provider, @agruni.edu.ge restriction
-    - EMIS integration planned via Chrome extension (token capture from emis.campus.edu.ge)
-    - Group codes (con24-01, chem24-01) decoded to faculty/year/program
-    - Subject matching: exact → Roman↔Arabic → parenthetical strip (theory preferred)
-    - PWA with Service Worker for offline support and push notifications
-    - Mobile-first responsive design with bottom navigation + desktop sidebar
-    - Primary color: indigo (#6366f1)
-    - Path alias @/* → src/*
-  Conventions: see CLAUDE.md for full details
+    - Interface is Georgian only, hard-coded. No translation system. Tone: brain/brand-voice.md
+    - Mobile first (375px)
+    - University sheets are read only in API routes
+    - Grades, payments and EMIS tokens never go to logs, analytics or error tracking
+    - A push to master publishes the live site: only after Saba's yes
+    - Vercel cron on the free plan runs at most once a day
 
 rules:
+  proposal:
+    - About one page. Name the risks (wrong dates, private data, cost)
+  design:
+    - About one page. Say what was left out on purpose
   tasks:
     - Reference specific files/directories when possible
     - Keep tasks scoped to a single feature or module

@@ -3,7 +3,7 @@
 UniHub is a student portal for the Agricultural University of Georgia (Agruni, agruni.edu.ge). Students sign in with their `@agruni.edu.ge` Google account. They see their lecture schedule, exam dates, grades and GPA, tuition payments, and shared lecture notes. The whole interface is in Georgian.
 
 - **Live:** https://unihub-edu.vercel.app (a free Vercel address; there is no own domain yet).
-- **Code:** https://github.com/000Janela000/UniHub (public repo, branch `master`).
+- **Code:** https://github.com/sabajanelidze/UniHub (public; the old `000Janela000` address redirects here repo, branch `master`).
 - **Who made it:** Saba, as an Agruni student. It started as a schedule and exam tracker and grew into a full student portal. The goal is to replace EMIS (the university's own student system, emis.campus.edu.ge) as the students' daily tool. Saba's portfolio describes it as a pilot with the university.
 - **Two parts:** the Next.js web app, and a Chrome extension called "UniHub EMIS Connector" (on the Chrome Web Store, ID `fhogblehhkpclmeoflmjpjcfldpmnlpa`).
 - **State:** dormant since 2026-04-18. See `STATUS.md`.
@@ -42,12 +42,17 @@ Checked against the code on 2026-10-08.
 | `src/data/subject-map.json` | A list that maps subject names between the exam sheet, the lecture sheet and EMIS. Refresh it each new semester. |
 | `src/types/` | TypeScript types: exam, lecture, group, Chrome APIs. |
 | `extension/` | The Chrome extension (Manifest V3, version 1.2.3). `content.js` reads the EMIS login token, `sync.js` hands it to the web app, `background.js` passes messages, `popup.html/js` shows the connection state, `icons/` has 16, 48 and 128 px icons. |
-| `scripts/` | `get-refresh-token.js`, `package-extension.sh`, `e2e-extension-test.mjs` (see "Run, check, deploy"). |
+| `scripts/` | `get-refresh-token.js`, `package-extension.sh`, `e2e-extension-test.mjs`, `watch.mjs` (read-only health check) (see "Run, check, deploy"). |
 | `public/` | Icons, `manifest.json` (makes the site installable as an app, a "PWA"), `sw.js` (service worker: a background script for offline use and push messages). |
 | `data/` | Local file cache (`exams.json`, `lectures.json`). Gitignored. |
 | `vercel.json` | Cache headers and the daily cron job (a timed task). |
 | `drizzle.config.ts` | Database tool config. Reads `DATABASE_URL`. |
 | `docs/` | Older docs. `PROGRESS.md` is the old progress tracker. Also `v2-roadmap.md`, `emis-research.md`, `phases/` (v1 build phases), `v0-prompts*.md` (design prompts). |
+| `docs/monitoring.md`, `docs/research/` | Current: how errors and page views are tracked; research, one file per question. |
+| `brain/` | `product.md` (what UniHub is and what matters most) and `brand-voice.md` (read before writing any text a student sees). |
+| `decisions/` | One file per real choice. Only Saba accepts one. |
+| `private/` | Marketing, strategy, feedback, watch reports. **Not in git**, because the repo is public. Only in the main folder, never in a worktree. |
+| `.github/workflows/checks.yml` | Runs lint, typecheck, tests and build on every push. |
 | `ANALYSIS.md` | Design notes from 2026-03-31: extension flow, settings page, grades page. |
 | `openspec/` | OpenSpec (a "write the spec first, then build" planning tool): `config.yaml` and one change, `changes/student-portal-v2/`. |
 | `.claude/` | Claude Code settings, commands and skills. See `CLAUDE.md`. |
@@ -57,11 +62,13 @@ Checked against the code on 2026-10-08.
 - `npm install`: run once per machine. The repo uses npm (`package-lock.json`). Dependencies don't sync between the PC and the Mac.
 - `npm run dev`: dev server at http://localhost:3000. It needs `.env.local` (gitignored, never commit it).
 - `npm run build`: the production build. Run it before you say a code task is done.
-- `npm run lint`: runs `next lint`. **ESLint is not set up yet.** There is no ESLint config file, so the first run asks a set-up question. Don't let it add a config without Saba's OK.
-- **Tests:** there is no `test` script. The only test is `node scripts/e2e-extension-test.mjs`. It uses Playwright to check the extension's "log in to EMIS, then come back to UniHub" flow against fake local copies of both sites. It opens a real browser window (extensions need one).
+- `npm run lint`, `npm run typecheck`, `npm test`: run all three, plus the build, before you say a code task is done. Three old lint warnings are known.
+- **Tests:** unit tests sit next to the code (`src/**/*.test.ts`, Vitest). They cover group codes, schedule, exam sheets, subject matching, the EMIS token check and the monitoring filter. The extension has its own test, `node scripts/e2e-extension-test.mjs`. It uses Playwright to check the extension's "log in to EMIS, then come back to UniHub" flow against fake local copies of both sites. It opens a real browser window (extensions need one).
 - `npm run package:extension`: builds `dist/unihub-extension-<version>.zip` for upload to the Chrome Web Store. It needs `bash` and `zip`. Git Bash on the PC has no `zip` (checked 2026-10-08), so run it on the Mac, or install `zip` first.
 - `node scripts/get-refresh-token.js`: one-time Google set-up. It opens a Google sign-in for the `@agruni.edu.ge` account and saves a refresh token (a long-lived Google login key) in `.env.local` as `GOOGLE_REFRESH_TOKEN`. It never prints it. Then copy it to Vercel. It reads `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from `.env.local`, and needs port 3000 free.
 - **Deploy:** Vercel project `unihub` (team `janelas-projects-f87aa52d`), connected to GitHub. Every push to `master` builds and publishes production. Checked 2026-10-08: production runs commit `a3c0c9b`, the latest commit. Plan: free Hobby tier (from the old notes; not re-checked).
+- **Release gate:** Vercel runs `npm test && npm run build` (`buildCommand` in `vercel.json`). The build also runs lint errors and types. If anything fails, the live site stays on the old version. See `decisions/0001`.
+- **From idea to release:** `.claude/skills/ship-intent/SKILL.md` has the 7 steps and the places where you stop for Saba. Any agent can follow it.
 - **Deploy safety:** never run the `vercel` CLI from the repo root without naming the project. Do a dry run or a preview first. See `../_shared/standards/repo-conventions.md`.
 - **Extension release:** bump `version` in `extension/manifest.json`, run `npm run package:extension`, then upload the zip in the Chrome Web Store developer console (https://chrome.google.com/webstore/devconsole). Google reviews each version before users get it.
 
@@ -78,6 +85,8 @@ The real values live in Vercel (project `unihub` → Settings → Environment Va
 | `CRON_SECRET` | Protects `/api/push/send`, so only the cron job can call it. |
 | `DATABASE_URL` | The Neon Postgres database (a hosted database) for shared notes. |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob (file storage) for uploaded notes. The `@vercel/blob` package reads it by itself. |
+| `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_AUTH_TOKEN` | Optional. Error tracking (`docs/monitoring.md`). Off when not set. |
+| `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` | Optional. Page views (`docs/monitoring.md`). Off when not set. |
 | `VERCEL` | Set by Vercel automatically. The code uses it to keep the file cache in `/tmp` on Vercel. |
 
 ## Rules
@@ -91,11 +100,12 @@ The real values live in Vercel (project `unihub` → Settings → Environment Va
 - **Login required:** every `/dashboard/*` page needs Google sign-in.
 - **EMIS proxy whitelist:** `/api/emis/proxy` only forwards the EMIS endpoints listed in `ALLOWED_ENDPOINTS` in `src/app/api/emis/proxy/route.ts` (21 endpoints on 2026-10-08). Add a new endpoint there on purpose, never open the proxy to everything.
 - **Live address is hard-coded** in `extension/manifest.json`, `extension/popup.html`, `src/app/privacy/page.tsx` and `.claude/skills/update-subject-map.md`. Change all of them together if the address changes.
-- **Public repo:** never commit `.env*`, keys, or `.claude/settings.local.json`.
+- **Public repo:** never commit `.env*`, keys, `private/`, student data, or `.claude/settings.local.json`.
 - **Plain, simple words** in all docs and notes.
 
 ## Overrides of the shared rules
 - **Commit style** (kept from the repo's own history, since 2026-03): types `feat` / `fix` instead of `feature` / `bugfix`, short commit bodies are OK, and commits end with a `Co-Authored-By:` line. Reason: existing repos keep their habits (`../_shared/standards/repo-conventions.md`). Recorded 2026-10-08.
+- **Sentry:** no session replay and no traces, not even on errors. Reason: the screens show grades and payments. Recorded 2026-12-22.
 
 ---
 
