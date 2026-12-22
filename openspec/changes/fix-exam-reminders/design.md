@@ -23,6 +23,9 @@ Vercel's free plan runs a cron job once a day, some time within the chosen hour.
 - A failed morning run loses that day's message → the student still gets the 3-day, 1-day and same-day ones. `/watch` shows the error.
 - A subscription stays after the session ends without sign-out → messages hold only public exam data.
 
+- agruni.edu.ge is down → the last known sheets in `discover-urls.ts` are used. If they are from an old semester, no reminders go out and the run still looks fine. The log line shows the last exam date.
+- A push service drops a device by mistake → the browser saves its sign-up again on the next day's dashboard visit.
+
 ## Migration Plan
 
 1. Saba checks that the environment variables exist in Vercel.

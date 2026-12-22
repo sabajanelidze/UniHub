@@ -21,7 +21,7 @@
 ## 4. Check
 
 - [x] 4.1 Lint, typecheck, tests, build
-- [x] 4.2 Real browser run: turn on, get a real notification, turn off; screenshots at 375px and desktop, light and dark
+- [x] 4.2 Real browser run: turn on, a real push arrives and Chrome accepts the notification (nobody saw it on screen, see 5.2), turn off; screenshots at 375px and desktop, light and dark
 - [x] 4.3 Independent review, fix findings
 
 ## 5. Release (after Saba's yes)

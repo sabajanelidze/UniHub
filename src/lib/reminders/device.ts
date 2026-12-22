@@ -43,8 +43,9 @@ async function callApi(method: "POST" | "DELETE", body: object) {
   if (!response.ok) throw new Error(`Reminders: HTTP ${response.status}`);
 }
 
+/** Holds the day too, so a sign-up the server has lost comes back within a day. */
 const syncMark = (subscription: PushSubscription, group: string) =>
-  `${group}|${subscription.endpoint}`;
+  `${new Date().toDateString()}|${group}|${subscription.endpoint}`;
 
 async function save(subscription: PushSubscription, group: string) {
   await callApi("POST", { subscription, group });
@@ -93,7 +94,7 @@ export async function disableReminders(): Promise<void> {
   await callApi("DELETE", { endpoint: subscription.endpoint }).catch(() => {});
 }
 
-/** Tells the server when the student's group or the push address has changed. */
+/** Saves the sign-up again once a day, or when the group or the push address has changed. */
 export async function syncReminders(group: string): Promise<void> {
   const subscription = await getSubscription();
   if (!subscription || !usesCurrentKey(subscription)) return;
