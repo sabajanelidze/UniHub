@@ -98,7 +98,7 @@ The real values live in Vercel (project `unihub` → Settings → Environment Va
 - **Mobile first:** design for 375px wide screens first, then scale up.
 - **Server-side data:** fetch Google Sheets and Drive data only in API routes, never in the browser.
 - **Login required:** every `/dashboard/*` page needs Google sign-in.
-- **EMIS proxy whitelist:** `/api/emis/proxy` only forwards the EMIS endpoints listed in `ALLOWED_ENDPOINTS` in `src/app/api/emis/proxy/route.ts` (21 endpoints on 2026-10-08). Add a new endpoint there on purpose, never open the proxy to everything.
+- **EMIS proxy whitelist:** `/api/emis/proxy` only forwards the EMIS endpoints listed in `ALLOWED_ENDPOINTS` in `src/lib/emis-endpoints.ts`, matched exactly. No page uses the proxy today: the browser calls EMIS directly (`src/hooks/use-emis.ts`, checked 2026-12-22). Add a new endpoint there on purpose, never open the proxy to everything.
 - **Live address is hard-coded** in `extension/manifest.json`, `extension/popup.html`, `src/app/privacy/page.tsx` and `.claude/skills/update-subject-map.md`. Change all of them together if the address changes.
 - **Public repo:** never commit `.env*`, keys, `private/`, student data, or `.claude/settings.local.json`.
 - **Browser logins:** always use a saved browser profile, so Saba doesn't sign in again each time. Vercel, Google Cloud and the Chrome Web Store are signed in under `~/.cache/playwright-profiles/sabajanelidze` (on the PC). If a site there asks for a login, open that window and let Saba sign in once. Never type or save a password, even if Saba sends one. One session at a time per profile. More: `../_shared/playbooks/browser.md`.
