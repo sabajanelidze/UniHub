@@ -42,6 +42,8 @@ export async function POST(request: NextRequest) {
 
     const fetchOptions: RequestInit = {
       method,
+      // Only the checked address gets the token, so never follow a redirect.
+      redirect: "manual",
       headers: {
         Authorization: `Bearer ${tokenCookie.value}`,
         "Content-Type": "application/json",
@@ -53,6 +55,10 @@ export async function POST(request: NextRequest) {
     }
 
     const emisResponse = await fetch(emisUrl, fetchOptions);
+
+    if (emisResponse.status >= 300 && emisResponse.status < 400) {
+      return NextResponse.json({ error: "Unexpected redirect from EMIS" }, { status: 502 });
+    }
 
     if (!emisResponse.ok) {
       const errorText = await emisResponse.text().catch(() => "");
