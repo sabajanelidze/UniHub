@@ -13,7 +13,7 @@ Rules:
 1. ✅ **Move sign-in to `unihub.ge`** and redirect the old address. Done 2026-12-22.
 2. **Lectures:** a new Google key (SABA: `node scripts/get-refresh-token.js`), then check the new lecture file and refresh the subject map (AGENT).
 3. **Exam reminders:** release `feat/exam-reminders` after step 1. SABA does the four steps in `STATUS.md` on that branch.
-4. **Security and updates:** update the main packages and do the open items in `private/notes/`. AGENT.
+4. **Security and updates:** first part done 2026-12-22 (packages, EMIS proxy). Left: the Next.js major upgrade. AGENT, after Saba's yes.
 5. **Counting and errors:** switch on page views and error reports (`docs/monitoring.md`). SABA signs in, AGENT sets up.
 6. **Tidy:** merge the open branches, delete them, cut `STATUS.md` down to today's state. AGENT.
 
