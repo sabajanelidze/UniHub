@@ -64,6 +64,12 @@ async function checkAddress(origin) {
     await page.waitForURL(`${origin}/setup?returned=1`, { timeout: 15000 });
     for (let i = 0; i < 50 && !received.length; i++) await page.waitForTimeout(100);
     if (received[0] !== `${origin} true`) throw new Error(`token did not arrive: ${received[0]}`);
+
+    // Now that a token is stored, the unknown address must still get nothing.
+    await page.goto(`${UNKNOWN}/`);
+    await page.waitForTimeout(1500);
+    const leaked = await page.evaluate(() => localStorage.getItem("emis_token"));
+    if (leaked || received.some((r) => r.startsWith(UNKNOWN))) throw new Error("an unknown address got the token");
   } finally {
     await context.close();
     fs.rmSync(profile, { recursive: true, force: true });

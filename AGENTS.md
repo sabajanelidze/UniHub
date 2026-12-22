@@ -42,7 +42,7 @@ Checked against the code on 2026-10-08.
 | `src/data/subject-map.json` | A list that maps subject names between the exam sheet, the lecture sheet and EMIS. Refresh it each new semester. |
 | `src/types/` | TypeScript types: exam, lecture, group, Chrome APIs. |
 | `extension/` | The Chrome extension (Manifest V3, version 1.2.4). `content.js` reads the EMIS login token, `sync.js` hands it to the web app, `background.js` passes messages, `popup.html/js` shows the connection state, `icons/` has 16, 48 and 128 px icons. |
-| `scripts/` | `get-refresh-token.js`, `package-extension.sh`, `e2e-extension-test.mjs`, `watch.mjs` (read-only health check) (see "Run, check, deploy"). |
+| `scripts/` | `get-refresh-token.js`, `package-extension.sh`, `e2e-extension-test.mjs`, `e2e-extension-addresses.mjs`, `watch.mjs` (read-only health check) (see "Run, check, deploy"). |
 | `public/` | Icons, `manifest.json` (makes the site installable as an app, a "PWA"), `sw.js` (service worker: a background script for offline use and push messages). |
 | `data/` | Local file cache (`exams.json`, `lectures.json`). Gitignored. |
 | `vercel.json` | Cache headers and the daily cron job (a timed task). |

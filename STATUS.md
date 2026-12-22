@@ -8,7 +8,7 @@
 - **Live:** https://unihub-edu.vercel.app. Checked 2026-10-08: the home page and `/privacy` answer (status 200).
 - **Stage:** live, but **dormant**. The last commit is from 2026-04-18 (`a3c0c9b`). Nobody has worked on it for about 6 months. How many students use it is unknown: there is no analytics.
 - **Hosting / deploy:** Vercel project `unihub`. Every push to `master` publishes production. Checked 2026-10-08: production runs `a3c0c9b`, the latest commit. Plan: free Hobby tier (from the old notes; not re-checked). A daily cron job (a timed task) calls `/api/push/send` at 07:00 UTC.
-- **Chrome extension:** "UniHub EMIS Connector", version 1.2.3 in the repo, listed on the Chrome Web Store. Which version the store serves today: not checked.
+- **Chrome extension:** "UniHub EMIS Connector", version 1.2.4 in the repo (not uploaded yet). The Chrome Web Store serves 1.2.3 (checked 2026-12-22).
 - **What the code has:** Google sign-in, onboarding, schedule, exams, grades and GPA (from EMIS, the university's student system), billing (from EMIS), and shared notes ("conspects": upload, list, votes). Whether the shared-notes database and file storage are set up in production: not checked.
 - **Workspace setup:** "light setup" done on 2026-10-08: `AGENTS.md`, `CLAUDE.md` (now Claude-only), `STATUS.md`. The GitHub homepage link now points to the live address. Not set up yet: own domain, Search Console, analytics, error tracking (Sentry). See "Full setup when this project becomes active" below.
 - **Older detailed tracker:** `docs/PROGRESS.md` (with `docs/v2-roadmap.md` and `openspec/changes/student-portal-v2/`). Kept for history; this file replaces it. Parts of it are out of date.
