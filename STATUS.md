@@ -22,7 +22,7 @@ Two finished branches, pushed to GitHub on 2026-12-22 with Saba's yes (worktree 
 | `feat/exam-reminders` (on top of the first) | Working exam reminders |
 
 **Saba decides:**
-1. ~~Push both branches.~~ Done. The reminders preview built on Vercel, and Vercel ran the tests before the build.
+1. ~~Push both branches.~~ Done. The reminders preview built on Vercel, and Vercel ran the tests before the build. **Not working yet:** GitHub started no checks (`checks.yml`) for 3 pushes, though Actions is on for the repo; cause not known. The Vercel gate does not need it. Vercel also made no preview for `feat/agent-flow`; all its code is in the reminders preview.
 2. Accept `decisions/0001` (the flow and the release gate) and `decisions/0002` (one morning message instead of hourly).
 3. Release `feat/agent-flow` first, then `feat/exam-reminders`.
 4. Turn on the weekly `/watch` report (suggested: Monday 10:00 Tbilisi).
