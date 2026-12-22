@@ -64,7 +64,7 @@ export default function PrivacyPage() {
             კითხვების შემთხვევაში: <a href="mailto:sjane2021@agruni.edu.ge" className="text-primary hover:underline">sjane2021@agruni.edu.ge</a>
           </p>
           <p className="mt-1">
-            GitHub: <a href="https://github.com/000Janela000/unihub" className="text-primary hover:underline">github.com/000Janela000/unihub</a>
+            GitHub: <a href="https://github.com/sabajanelidze/UniHub" className="text-primary hover:underline">github.com/sabajanelidze/UniHub</a>
           </p>
         </section>
       </div>

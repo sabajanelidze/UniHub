@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthSessionProvider } from "@/components/auth/session-provider";
+import { WebAnalytics } from "@/components/web-analytics";
 
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
@@ -56,6 +57,7 @@ export default function RootLayout({
         >
           <AuthSessionProvider>{children}</AuthSessionProvider>
         </ThemeProvider>
+        <WebAnalytics />
       </body>
     </html>
   );
