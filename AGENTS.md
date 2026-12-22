@@ -2,7 +2,7 @@
 
 UniHub is a student portal for the Agricultural University of Georgia (Agruni, agruni.edu.ge). Students sign in with their `@agruni.edu.ge` Google account. They see their lecture schedule, exam dates, grades and GPA, tuition payments, and shared lecture notes. The whole interface is in Georgian.
 
-- **Live:** https://unihub-edu.vercel.app (a free Vercel address; there is no own domain yet).
+- **Live:** https://unihub-edu.vercel.app. The own domain `https://unihub.ge` opens the same site, but sign-in does not work there until `NEXTAUTH_URL` is switched (`STATUS.md`, "Full setup", step 4).
 - **Code:** https://github.com/sabajanelidze/UniHub (public; the old `000Janela000` address redirects here repo, branch `master`).
 - **Who made it:** Saba, as an Agruni student. It started as a schedule and exam tracker and grew into a full student portal. The goal is to replace EMIS (the university's own student system, emis.campus.edu.ge) as the students' daily tool. Saba's portfolio describes it as a pilot with the university.
 - **Two parts:** the Next.js web app, and a Chrome extension called "UniHub EMIS Connector" (on the Chrome Web Store, ID `fhogblehhkpclmeoflmjpjcfldpmnlpa`).
@@ -41,7 +41,7 @@ Checked against the code on 2026-10-08.
 | `src/components/` | `ui/` (shadcn/ui parts), `layout/` (extension banner and modal), `onboarding/`, `auth/`, `theme-provider.tsx`. |
 | `src/data/subject-map.json` | A list that maps subject names between the exam sheet, the lecture sheet and EMIS. Refresh it each new semester. |
 | `src/types/` | TypeScript types: exam, lecture, group, Chrome APIs. |
-| `extension/` | The Chrome extension (Manifest V3, version 1.2.3). `content.js` reads the EMIS login token, `sync.js` hands it to the web app, `background.js` passes messages, `popup.html/js` shows the connection state, `icons/` has 16, 48 and 128 px icons. |
+| `extension/` | The Chrome extension (Manifest V3, version 1.2.4). `content.js` reads the EMIS login token, `sync.js` hands it to the web app, `background.js` passes messages, `popup.html/js` shows the connection state, `icons/` has 16, 48 and 128 px icons. |
 | `scripts/` | `get-refresh-token.js`, `package-extension.sh`, `e2e-extension-test.mjs`, `watch.mjs` (read-only health check) (see "Run, check, deploy"). |
 | `public/` | Icons, `manifest.json` (makes the site installable as an app, a "PWA"), `sw.js` (service worker: a background script for offline use and push messages). |
 | `data/` | Local file cache (`exams.json`, `lectures.json`). Gitignored. |
@@ -63,7 +63,7 @@ Checked against the code on 2026-10-08.
 - `npm run dev`: dev server at http://localhost:3000. It needs `.env.local` (gitignored, never commit it).
 - `npm run build`: the production build. Run it before you say a code task is done.
 - `npm run lint`, `npm run typecheck`, `npm test`: run all three, plus the build, before you say a code task is done. Three old lint warnings are known.
-- **Tests:** unit tests sit next to the code (`src/**/*.test.ts`, Vitest). They cover group codes, schedule, exam sheets, subject matching, the EMIS token check and the monitoring filter. The extension has its own test, `node scripts/e2e-extension-test.mjs`. It uses Playwright to check the extension's "log in to EMIS, then come back to UniHub" flow against fake local copies of both sites. It opens a real browser window (extensions need one).
+- **Tests:** unit tests sit next to the code (`src/**/*.test.ts`, Vitest). They cover group codes, schedule, exam sheets, subject matching, the EMIS token check and the monitoring filter. The extension has its own test, `node scripts/e2e-extension-test.mjs`. It uses Playwright to check the extension's "log in to EMIS, then come back to UniHub" flow against fake local copies of both sites. It opens a real browser window (extensions need one). `node scripts/e2e-extension-addresses.mjs` checks the unchanged extension on each public address (`unihub.ge` and the old one); set `CHROMIUM_PATH` to use a Chromium that is already installed.
 - `npm run package:extension`: builds `dist/unihub-extension-<version>.zip` for upload to the Chrome Web Store. It needs `bash` and `zip`. Git Bash on the PC has no `zip` (checked 2026-10-08), so run it on the Mac, or install `zip` first.
 - `node scripts/get-refresh-token.js`: one-time Google set-up. It opens a Google sign-in for the `@agruni.edu.ge` account and saves a refresh token (a long-lived Google login key) in `.env.local` as `GOOGLE_REFRESH_TOKEN`. It never prints it. Then copy it to Vercel. It reads `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from `.env.local`, and needs port 3000 free.
 - **Deploy:** Vercel project `unihub` (team `janelas-projects-f87aa52d`), connected to GitHub. Every push to `master` builds and publishes production. Checked 2026-10-08: production runs commit `a3c0c9b`, the latest commit. Plan: free Hobby tier (from the old notes; not re-checked).

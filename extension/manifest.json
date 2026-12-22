@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "UniHub EMIS Connector",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "აგრარული უნივერსიტეტის სტუდენტებისთვის — ნიშნები, GPA და ფინანსები UniHub-ზე",
   "permissions": ["storage"],
   "host_permissions": [
@@ -17,13 +17,14 @@
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://unihub-edu.vercel.app/*", "http://localhost:3000/*"],
+      "matches": ["https://unihub.ge/*", "https://unihub-edu.vercel.app/*", "http://localhost:3000/*"],
       "js": ["sync.js"],
       "run_at": "document_idle"
     }
   ],
   "externally_connectable": {
     "matches": [
+      "https://unihub.ge/*",
       "https://unihub-edu.vercel.app/*",
       "http://localhost:3000/*"
     ]
