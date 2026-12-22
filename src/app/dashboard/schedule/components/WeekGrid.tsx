@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { Lecture, WeekSchedule } from '@/types';
 import { subjectsMatch } from '@/lib/subject-matcher';
 import { LectureCard } from './LectureCard';
-import { timeToMinutes } from '@/lib/schedule-utils';
+import { findActiveLectureId } from '@/lib/schedule-utils';
 import { cn } from '@/lib/utils';
 
 interface WeekGridProps {
@@ -24,70 +24,50 @@ export function WeekGrid({
   currentMinutes = -1,
   onLectureClick,
 }: WeekGridProps) {
-  // Find active lecture (current time matches)
-  const activeLectureId = useMemo(() => {
-    if (currentMinutes < 0) return null;
+  const activeLectureId = useMemo(
+    () => findActiveLectureId(weekSchedule, todayIndex, currentMinutes),
+    [weekSchedule, todayIndex, currentMinutes]
+  );
 
-    for (const day of weekSchedule) {
-      for (const lecture of day.lectures) {
-        const start = timeToMinutes(lecture.startTime);
-        const end = timeToMinutes(lecture.endTime);
-        if (start <= currentMinutes && currentMinutes < end) {
-          return lecture.id;
-        }
-      }
-    }
-    return null;
-  }, [weekSchedule, currentMinutes]);
-
+  // Phones: one day under another, without empty days. Desktop: five columns.
   return (
-    <div className="space-y-4">
-      {/* Header row with day names and dates */}
-      <div className="grid grid-cols-5 gap-2">
-        {weekSchedule.map((day) => (
-          <div key={day.dayOfWeek} className="text-center">
-            <p className="text-sm font-semibold text-foreground">{day.dayNameKa}</p>
-            <p className={cn(
-              'text-xs text-muted-foreground mt-1',
-              todayIndex === day.dayOfWeek - 1 && 'text-primary font-medium'
-            )}>
-              {day.dayOfWeek}
-            </p>
-          </div>
-        ))}
-      </div>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 lg:gap-2">
+      {weekSchedule.map((day) => {
+        const isToday = todayIndex === day.dayOfWeek - 1;
 
-      {/* Lecture cards grid */}
-      <div className="grid grid-cols-5 gap-2 auto-rows-max">
-        {weekSchedule.map((day) =>
-          day.lectures.length > 0 ? (
-            <div key={day.dayOfWeek} className="space-y-2">
-              {day.lectures.map((lecture) => {
-                const isHighlighted = highlightedSubject
-                  ? subjectsMatch(lecture.subject, highlightedSubject)
-                  : false;
-                const isConflict = conflictIds.has(lecture.id);
-                const isActive = lecture.id === activeLectureId;
+        return (
+          <section
+            key={day.dayOfWeek}
+            className={cn('min-w-0', day.lectures.length === 0 && 'hidden lg:block')}
+          >
+            <div className="mb-2 lg:mb-4 lg:text-center">
+              <h2 className={cn('text-sm font-semibold text-foreground', isToday && 'text-primary lg:text-foreground')}>
+                {day.dayNameKa}
+              </h2>
+              <p className={cn('mt-1 hidden text-xs text-muted-foreground lg:block', isToday && 'text-primary font-medium')}>
+                {day.dayOfWeek}
+              </p>
+            </div>
 
-                return (
+            {day.lectures.length > 0 ? (
+              <div className="space-y-2">
+                {day.lectures.map((lecture) => (
                   <LectureCard
                     key={lecture.id}
                     lecture={lecture}
-                    isHighlighted={isHighlighted}
-                    isConflict={isConflict}
-                    isActive={isActive}
+                    isHighlighted={highlightedSubject ? subjectsMatch(lecture.subject, highlightedSubject) : false}
+                    isConflict={conflictIds.has(lecture.id)}
+                    isActive={lecture.id === activeLectureId}
                     onClick={() => onLectureClick?.(lecture)}
                   />
-                );
-              })}
-            </div>
-          ) : (
-            <div key={day.dayOfWeek} className="text-center py-8">
-              <p className="text-xs text-muted-foreground">—</p>
-            </div>
-          )
-        )}
-      </div>
+                ))}
+              </div>
+            ) : (
+              <p className="py-8 text-center text-xs text-muted-foreground">—</p>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }

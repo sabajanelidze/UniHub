@@ -81,6 +81,22 @@ export function detectConflicts(lectures: Lecture[]): Set<string> {
 }
 
 /**
+ * Id of the lecture running right now, or null. Only looks at today.
+ * todayIndex: 0-4 for Monday-Friday, -1 for the weekend or "don't mark".
+ */
+export function findActiveLectureId(
+  weekSchedule: WeekSchedule,
+  todayIndex: number,
+  currentMinutes: number
+): string | null {
+  const today = weekSchedule.find((day) => day.dayOfWeek === todayIndex + 1);
+  const active = today?.lectures.find(
+    (l) => timeToMinutes(l.startTime) <= currentMinutes && currentMinutes < timeToMinutes(l.endTime)
+  );
+  return active?.id ?? null;
+}
+
+/**
  * Extract unique group codes from a list of lectures.
  * Returns sorted array of group codes.
  */

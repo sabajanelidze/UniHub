@@ -4,6 +4,7 @@ import {
   buildWeekSchedule,
   detectConflicts,
   extractGroupCodes,
+  findActiveLectureId,
   timeToMinutes,
 } from "./schedule-utils";
 
@@ -27,6 +28,25 @@ describe("buildWeekSchedule", () => {
     expect(week.map((day) => day.dayOfWeek)).toEqual([1, 2, 3, 4, 5]);
     expect(week[0].lectures.map((l) => l.id)).toEqual(["early", "late"]);
     expect(week[4].lectures.map((l) => l.id)).toEqual(["friday"]);
+  });
+});
+
+describe("findActiveLectureId", () => {
+  const week = buildWeekSchedule([
+    lecture("monday", 1, "10:00", "11:00"),
+    lecture("tuesday", 2, "10:00", "11:00"),
+  ]);
+
+  it("marks today's lecture, not one at the same time on another day", () => {
+    expect(findActiveLectureId(week, 1, 10 * 60)).toBe("tuesday");
+  });
+
+  it.each([
+    ["the end minute", 1, 11 * 60],
+    ["a day without lectures", 2, 10 * 60],
+    ["the weekend", -1, 10 * 60],
+  ])("marks nothing at %s", (_name, today, minutes) => {
+    expect(findActiveLectureId(week, today, minutes)).toBeNull();
   });
 });
 

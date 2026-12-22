@@ -1,6 +1,13 @@
 import { Lecture } from '@/types';
 import { cn } from '@/lib/utils';
 
+const TYPE_LABELS: Record<Lecture['type'], string | null> = {
+  lecture: 'ლექცია',
+  seminar: 'სემინარი',
+  lab: 'ლაბორატორია',
+  unknown: null,
+};
+
 interface LectureCardProps {
   lecture: Lecture;
   isHighlighted?: boolean;
@@ -16,11 +23,13 @@ export function LectureCard({
   isActive,
   onClick,
 }: LectureCardProps) {
+  const typeLabel = TYPE_LABELS[lecture.type];
+
   return (
     <button
       onClick={onClick}
       className={cn(
-        'w-full rounded-lg border p-3 text-left text-sm transition-all',
+        'relative w-full rounded-lg border p-3 text-left text-sm transition-all',
         'hover:shadow-md active:scale-98',
         isActive && 'ring-2 ring-primary animate-pulse bg-primary/10 border-primary',
         isConflict && 'ring-2 ring-amber-500/60 bg-amber-50/30 border-amber-500/30 dark:bg-amber-950/20',
@@ -34,11 +43,12 @@ export function LectureCard({
       )}
 
       {/* Subject name */}
-      <p className="font-semibold text-foreground">{lecture.subject}</p>
+      <p className="break-words font-semibold text-foreground">{lecture.subject}</p>
 
       {/* Time and type */}
       <p className="mt-1 text-xs text-muted-foreground">
-        {lecture.startTime} – {lecture.endTime} · {lecture.type}
+        {lecture.startTime} – {lecture.endTime}
+        {typeLabel && ` · ${typeLabel}`}
       </p>
 
       {/* Lecturer and room */}

@@ -169,9 +169,9 @@ export default function SchedulePage() {
       <div className="min-h-screen p-4 lg:p-8">
         <div className="space-y-4">
           <Skeleton className="h-10 w-48" />
-          <div className="flex gap-3">
+          <div className="flex flex-col gap-3 lg:flex-row">
             {[1, 2, 3, 4, 5].map((i) => (
-              <Skeleton key={i} className="h-64 flex-1 min-w-[160px]" />
+              <Skeleton key={i} className="h-24 w-full lg:h-64 lg:w-auto lg:flex-1" />
             ))}
           </div>
         </div>
@@ -183,7 +183,7 @@ export default function SchedulePage() {
     <div className="min-h-screen">
       {/* Header */}
       <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10">
-        <div className="flex flex-col gap-3 px-4 py-4 lg:px-8 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center justify-between gap-3 px-4 py-4 lg:px-8">
           <div className="flex items-center gap-3">
             <h1 className="text-xl font-semibold text-foreground lg:text-2xl">კვირის ცხრილი</h1>
             {viewMode === 'my' && group?.groupCode && (
@@ -207,7 +207,6 @@ export default function SchedulePage() {
             size="sm"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="self-start lg:self-auto"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
           </Button>
