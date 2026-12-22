@@ -62,12 +62,12 @@ Checked against the code on 2026-10-08.
 - `npm install`: run once per machine. The repo uses npm (`package-lock.json`). Dependencies don't sync between the PC and the Mac.
 - `npm run dev`: dev server at http://localhost:3000. It needs `.env.local` (gitignored, never commit it).
 - `npm run build`: the production build. Run it before you say a code task is done.
-- `npm run lint`, `npm run typecheck`, `npm test`: run all three, plus the build, before you say a code task is done. Three old lint warnings are known.
+- `npm run lint`, `npm run typecheck`, `npm test`: run all three, plus the build, before you say a code task is done. 20 lint warnings are known (old code against the new React rules, see `eslint.config.mjs`).
 - **Tests:** unit tests sit next to the code (`src/**/*.test.ts`, Vitest). They cover group codes, schedule, exam sheets, subject matching, the EMIS token check and the monitoring filter. The extension has its own test, `node scripts/e2e-extension-test.mjs`. It uses Playwright to check the extension's "log in to EMIS, then come back to UniHub" flow against fake local copies of both sites. It opens a real browser window (extensions need one). `node scripts/e2e-extension-addresses.mjs` checks the unchanged extension on each public address (`unihub.ge` and the old one); set `CHROMIUM_PATH` to use a Chromium that is already installed.
 - `npm run package:extension`: builds `dist/unihub-extension-<version>.zip` for upload to the Chrome Web Store. It needs `bash` and `zip`. Git Bash on the PC has no `zip` (checked 2026-10-08), so run it on the Mac, or install `zip` first.
 - `node scripts/get-refresh-token.js`: one-time Google set-up. It opens a Google sign-in for the `@agruni.edu.ge` account and saves a refresh token (a long-lived Google login key) in `.env.local` as `GOOGLE_REFRESH_TOKEN`. It never prints it. Then copy it to Vercel. It reads `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from `.env.local`, and needs port 3000 free.
 - **Deploy:** Vercel project `unihub` (team `janelas-projects-f87aa52d`), connected to GitHub. Every push to `master` builds and publishes production. Checked 2026-10-08: production runs commit `a3c0c9b`, the latest commit. Plan: free Hobby tier (from the old notes; not re-checked).
-- **Release gate:** Vercel runs `npm test && npm run build` (`buildCommand` in `vercel.json`). The build also runs lint errors and types. If anything fails, the live site stays on the old version. See `decisions/0001`.
+- **Release gate:** Vercel runs `npm run lint && npm test && npm run build` (`buildCommand` in `vercel.json`). The build also checks types. If anything fails, the live site stays on the old version. See `decisions/0001`.
 - **From idea to release:** `.claude/skills/ship-intent/SKILL.md` has the 7 steps and the places where you stop for Saba. Any agent can follow it.
 - **Deploy safety:** never run the `vercel` CLI from the repo root without naming the project. Do a dry run or a preview first. See `../_shared/standards/repo-conventions.md`.
 - **Extension release:** bump `version` in `extension/manifest.json`, run `npm run package:extension`, then upload the zip in the Chrome Web Store developer console (https://chrome.google.com/webstore/devconsole). Google reviews each version before users get it.
@@ -115,7 +115,7 @@ The real values live in Vercel (project `unihub` → Settings → Environment Va
 Moved here from the old `CLAUDE.md` on 2026-10-08. Facts marked "checked" were re-checked against the code that day.
 
 ### Tech stack
-Next.js 14.2 (App Router) · TypeScript · Tailwind CSS v3 · shadcn/ui ("base-nova" style; ready-made UI parts copied into `src/components/ui/`) · next-themes · lucide-react (icons) · recharts (charts) · papaparse + xlsx (read spreadsheet files) · date-fns · googleapis + google-auth-library · NextAuth.js v5 (beta) · Drizzle ORM + Neon Postgres · Vercel Blob · web-push · Chrome extension (Manifest V3).
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v3 · shadcn/ui ("base-nova" style; ready-made UI parts copied into `src/components/ui/`) · next-themes · lucide-react (icons) · recharts (charts) · papaparse + xlsx (read spreadsheet files) · date-fns · googleapis + google-auth-library · NextAuth.js v5 (beta) · Drizzle ORM + Neon Postgres · Vercel Blob · web-push · Chrome extension (Manifest V3).
 
 ### Login (authentication)
 - NextAuth.js v5 with the Google provider (`src/lib/auth.ts`).

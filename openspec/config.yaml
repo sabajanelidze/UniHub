@@ -3,7 +3,7 @@ schema: spec-driven
 context: |
   UniHub: student portal for the Agricultural University of Georgia. Live, public repo, free Vercel plan.
   Read AGENTS.md (facts and rules), brain/product.md (what matters most) and STATUS.md first. They win over this file.
-  Stack: Next.js 14 App Router, TypeScript strict, Tailwind, shadcn/ui, NextAuth v5, Drizzle + Neon Postgres, Vitest.
+  Stack: Next.js 16 App Router, TypeScript strict, Tailwind, shadcn/ui, NextAuth v5, Drizzle + Neon Postgres, Vitest.
   Key rules:
     - Interface is Georgian only, hard-coded. No translation system. Tone: brain/brand-voice.md
     - Mobile first (375px)

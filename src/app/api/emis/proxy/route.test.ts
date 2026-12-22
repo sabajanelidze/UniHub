@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
 
 vi.mock("@/lib/auth", () => ({ auth: async () => ({ user: { id: "u" } }) }));
-vi.mock("next/headers", () => ({ cookies: () => ({ get: () => ({ value: "a.b.c" }) }) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "a.b.c" }) }) }));
 
 import { POST } from "./route";
 

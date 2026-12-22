@@ -11,8 +11,9 @@ import { eq, and } from "drizzle-orm";
  */
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -41,7 +42,7 @@ export async function GET(
       })
       .from(conspects)
       .leftJoin(users, eq(conspects.authorId, users.id))
-      .where(eq(conspects.id, params.id))
+      .where(eq(conspects.id, id))
       .limit(1);
 
     if (!result) {
@@ -54,7 +55,7 @@ export async function GET(
       const [vote] = await db
         .select({ value: votes.value })
         .from(votes)
-        .where(and(eq(votes.userId, session.user.id), eq(votes.conspectId, params.id)))
+        .where(and(eq(votes.userId, session.user.id), eq(votes.conspectId, id)))
         .limit(1);
       if (vote) userVote = vote.value;
     }
@@ -71,8 +72,9 @@ export async function GET(
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -82,7 +84,7 @@ export async function DELETE(
     const [existing] = await db
       .select({ authorId: conspects.authorId })
       .from(conspects)
-      .where(eq(conspects.id, params.id))
+      .where(eq(conspects.id, id))
       .limit(1);
 
     if (!existing) {
@@ -93,7 +95,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    await db.delete(conspects).where(eq(conspects.id, params.id));
+    await db.delete(conspects).where(eq(conspects.id, id));
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Failed to delete conspect:", err);

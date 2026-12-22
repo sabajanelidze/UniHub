@@ -58,7 +58,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const token = cookieStore.get(EMIS_TOKEN_COOKIE);
 
   if (!token) {
