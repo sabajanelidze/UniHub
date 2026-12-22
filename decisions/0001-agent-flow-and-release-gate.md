@@ -1,7 +1,7 @@
 ---
 id: 0001
 title: Agents do the work, Saba says yes before each release
-status: proposed
+status: accepted
 date: 2026-12-22
 decided_by: Saba
 ---

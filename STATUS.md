@@ -14,17 +14,17 @@
 - **Older detailed tracker:** `docs/PROGRESS.md` (with `docs/v2-roadmap.md` and `openspec/changes/student-portal-v2/`). Kept for history; this file replaces it. Parts of it are out of date.
 
 ## Waiting for Saba's yes (2026-12-22)
-Two finished branches, pushed to GitHub on 2026-12-22 with Saba's yes (worktree on the PC: `.claude/worktrees/agent-flow`). Nothing is released or switched on.
+Two finished branches, pushed to GitHub on 2026-12-22 with Saba's yes (worktree on the PC: `.claude/worktrees/agent-flow`). `feat/agent-flow` was released on 2026-12-22 (`a6a8456`). The reminders are not released. Error tracking, page views and the weekly report are still off.
 
 | Branch | What it holds |
 |---|---|
-| `feat/agent-flow` | `/ship-intent` and `/watch`, `brain/`, `decisions/`, `docs/research/`, unit tests, lint, checks on GitHub, a release gate, error tracking and page views (both off until a key is set) |
+| `feat/agent-flow` (released) | `/ship-intent` and `/watch`, `brain/`, `decisions/`, `docs/research/`, unit tests, lint, checks on GitHub, a release gate, error tracking and page views (both off until a key is set) |
 | `feat/exam-reminders` (on top of the first) | Working exam reminders |
 
 **Saba decides:**
 1. ~~Push both branches.~~ Done. The reminders preview built on Vercel, and Vercel ran the tests before the build. **Not working yet:** GitHub started no checks (`checks.yml`) for 3 pushes, though Actions is on for the repo; cause not known. Saba chose to skip this for now (2026-12-22). The file stays, and the Vercel gate does not need it. Vercel also made no preview for `feat/agent-flow`; all its code is in the reminders preview.
-2. Accept `decisions/0001` (the flow and the release gate) and `decisions/0002` (one morning message instead of hourly).
-3. Release `feat/agent-flow` first, then `feat/exam-reminders`.
+2. ~~Accept `decisions/0001`.~~ Done. Still open: `decisions/0002` (one morning message instead of hourly).
+3. Release `feat/exam-reminders`, after the steps below.
 4. Turn on the weekly `/watch` report (suggested: Monday 10:00 Tbilisi).
 
 This file is updated only on `feat/exam-reminders`, so the copy in the main folder stays old until that branch is released.
@@ -46,9 +46,9 @@ This file is updated only on `feat/exam-reminders`, so the copy in the main fold
    - Known limit: exams with no group in the sheet get no reminder. The Settings card says so.
 2. ~~`.claude/settings.local.json` could leak into the public repo.~~ Fixed 2026-10-08 (`6d11d92`): it is in `.gitignore`.
 3. **Search engines get no help.** `/robots.txt` and `/sitemap.xml` return 404 on the live site. The home page has no canonical tag (the tag that tells Google the one true address of a page). Checked 2026-10-08.
-4. **No error tracking and no analytics on the live site.** Prepared on `feat/agent-flow`, off until Saba makes the keys (`docs/monitoring.md`).
+4. **No error tracking and no analytics yet.** The code is live but off until Saba makes the keys (`docs/monitoring.md`).
 5. **The live address is a `.vercel.app` address.** It is hard-coded in the Chrome extension (`extension/manifest.json`, `extension/popup.html`), in `src/app/privacy/page.tsx` and in `.claude/skills/update-subject-map.md`. Moving to an own domain needs a new extension version first (see the full setup list).
-6. **Code checks:** done on `feat/agent-flow` (lint, types, unit tests, checks on GitHub, release gate). The GitHub run and the gate on Vercel can only be proven after a push.
+6. **Code checks:** done and released (lint, types, unit tests, checks on GitHub, release gate). GitHub does not start its run (see above). Vercel runs the tests before each build; that a failing test stops a release there is not tried.
 7. **Old docs are out of date.** `openspec/changes/student-portal-v2/tasks.md` has all 66 boxes unchecked, though much is built. `docs/PROGRESS.md` only says "v2 in progress". `AGENTS.md` now holds the checked facts.
 8. **Known security warnings in the packages:** 5 critical, 18 high, 9 moderate in the live packages (`npm audit`, 2026-12-22). Next.js and NextAuth need their own upgrade job, and Saba's yes.
 9. **Shared notes probably break after a student signs in again** (read in the code, not tested). NextAuth makes a new random `session.user.id` at every sign-in, and notes, votes and the `users` table use it as the student's id. Uploading with a new id would hit the "one email, one user" rule and fail. Fix: a lasting id from the Google account, in `src/lib/auth.ts`.
@@ -112,7 +112,8 @@ An ordered checklist from the shared standards, made for UniHub. Markers: **AUTO
 Not needed for UniHub: Google Business Profile (no physical place), `brain/` and social accounts (no marketing yet), AI-crawler settings (the Vercel records are DNS-only, so Cloudflare's crawler blocking doesn't apply).
 
 ## Log (newest first)
-- **2026-12-22 (agent flow + reminders):** built the way of working (`/ship-intent`) and proved it on the exam reminders. Two local branches, nothing pushed. Tested with real Chrome and Google's real push service against an in-memory test database: turn on, one message arrives, a second run sends nothing, a group change follows, turn off and sign-out delete the sign-up. An independent review found 7 real problems (the worst: turning off after a new sign-in kept the sign-up on the server); all but one are fixed and tested. The one left: if agruni.edu.ge is down, the run uses the last known sheets and only logs the last exam date. In one of about ten runs Google said a fresh sign-up was already gone; it did not happen again and the cause is not known, so sign-ups now repair themselves once a day. Not tested: a notification seen on a screen, a real phone, the Vercel cron, the production database.
+- **2026-12-22 (agent flow + reminders):** built the way of working (`/ship-intent`) and proved it on the exam reminders. The flow is released; the reminders wait on their branch. Tested with real Chrome and Google's real push service against an in-memory test database: turn on, one message arrives, a second run sends nothing, a group change follows, turn off and sign-out delete the sign-up. An independent review found 7 real problems (the worst: turning off after a new sign-in kept the sign-up on the server); all but one are fixed and tested. The one left: if agruni.edu.ge is down, the run uses the last known sheets and only logs the last exam date. In one of about ten runs Google said a fresh sign-up was already gone; it did not happen again and the cause is not known, so sign-ups now repair themselves once a day. Not tested: a notification seen on a screen, a real phone, the Vercel cron, the production database.
+- **2026-12-22:** Saba bought `unihub.ge` at Magticom (paid until 2027-12-23). Added to Cloudflare with DNS-only CNAMEs for `unihub.ge` and `www` to Vercel. **HUMAN, open:** set the nameservers at Magticom to `ariella.ns.cloudflare.com` and `sage.ns.cloudflare.com`; add both names in Vercel (project `unihub`, `www` redirects to `unihub.ge`). **Do not redirect the old address or change `NEXTAUTH_URL` yet:** first do step 4 of "Full setup" (extension version, Google login).
 - **2026-12-22:** status check, then the data fix (see problem 0). The app picks the sheets by their labels on agruni.edu.ge, with this year's IDs as backup, and reads the midterm and final sheets together (578 Agruni exams, 2026-27). It understands this year's wording ("შუალედური გამოცდა 2", subgroups in brackets), skips the Culinary school, and pages show an error with a retry button instead of "no exams". Fixed: an exam today was hidden on the home page; a failed Google login wrote the key to Vercel's logs. Tested with a local build and the live sheets. Also found: 35 known security warnings in the live packages, 5 critical (Next.js, NextAuth); the Chrome store serves extension 1.2.3, 6 users. The extension test could not run: its Playwright browser is not installed on the PC.
 - **2026-10-08:** light setup (agent docs) added; GitHub homepage link fixed. Added `AGENTS.md` and `STATUS.md`. `CLAUDE.md` now holds only Claude-specific notes. The project facts from the old `CLAUDE.md` moved into `AGENTS.md` and were re-checked against the code (cache life, EMIS whitelist size, file layout). The open problems above were found during this check.
 - **2026-04-18:** last code work. EMIS fixes: reject expired tokens everywhere, extension 1.2.3 (`3e08e68`); fix a page-load race between `sync.js` and the cookie check (`a3c0c9b`).
