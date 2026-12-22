@@ -22,7 +22,7 @@ Two finished branches, pushed to GitHub on 2026-12-22 with Saba's yes (worktree 
 | `feat/exam-reminders` (on top of the first) | Working exam reminders |
 
 **Saba decides:**
-1. ~~Push both branches.~~ Done. The reminders preview built on Vercel, and Vercel ran the tests before the build. **Not working yet:** GitHub started no checks (`checks.yml`) for 3 pushes, though Actions is on for the repo; cause not known. Saba chose to skip this for now (2026-12-22). The file stays, and the Vercel gate does not need it. Vercel also made no preview for `feat/agent-flow`; all its code is in the reminders preview.
+1. ~~Push both branches.~~ Done. The reminders preview built on Vercel, and Vercel ran the tests before the build. GitHub's own checks (`checks.yml`) started working once the file was on `master`, and pass there.
 2. ~~Accept `decisions/0001`.~~ Done. Still open: `decisions/0002` (one morning message instead of hourly).
 3. Release `feat/exam-reminders`, after the steps below.
 4. Turn on the weekly `/watch` report (suggested: Monday 10:00 Tbilisi).
@@ -48,7 +48,7 @@ This file is updated only on `feat/exam-reminders`, so the copy in the main fold
 3. **Search engines get no help.** `/robots.txt` and `/sitemap.xml` return 404 on the live site. The home page has no canonical tag (the tag that tells Google the one true address of a page). Checked 2026-10-08.
 4. **No error tracking and no analytics yet.** The code is live but off until Saba makes the keys (`docs/monitoring.md`).
 5. **The live address is a `.vercel.app` address.** It is hard-coded in the Chrome extension (`extension/manifest.json`, `extension/popup.html`), in `src/app/privacy/page.tsx` and in `.claude/skills/update-subject-map.md`. Moving to an own domain needs a new extension version first (see the full setup list).
-6. **Code checks:** done and released (lint, types, unit tests, checks on GitHub, release gate). GitHub does not start its run (see above). Vercel runs the tests before each build; that a failing test stops a release there is not tried.
+6. **Code checks:** done and released (lint, types, unit tests, checks on GitHub, release gate). GitHub runs them on every push, and Vercel runs the tests before each build; that a failing test stops a release there is not tried.
 7. **Old docs are out of date.** `openspec/changes/student-portal-v2/tasks.md` has all 66 boxes unchecked, though much is built. `docs/PROGRESS.md` only says "v2 in progress". `AGENTS.md` now holds the checked facts.
 8. **Known security warnings in the packages:** 5 critical, 18 high, 9 moderate in the live packages (`npm audit`, 2026-12-22). Next.js and NextAuth need their own upgrade job, and Saba's yes.
 9. **Shared notes probably break after a student signs in again** (read in the code, not tested). NextAuth makes a new random `session.user.id` at every sign-in, and notes, votes and the `users` table use it as the student's id. Uploading with a new id would hit the "one email, one user" rule and fail. Fix: a lasting id from the Google account, in `src/lib/auth.ts`.
