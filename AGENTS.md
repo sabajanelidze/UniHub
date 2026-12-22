@@ -15,9 +15,9 @@ UniHub is a student portal for the Agricultural University of Georgia (Agruni, a
 ---
 
 ## Start of every session
-1. Read `STATUS.md`.
+1. Read `STATUS.md`, then the current stage in `ROADMAP.md`. Work outside that stage needs Saba's word.
 2. Run `git status`. It should be clean, or match what `STATUS.md` says.
-3. Before you trust an old doc (`docs/`, `openspec/`, `ANALYSIS.md`), check it against the code. Many of them are out of date (see "Old docs" below).
+3. Before you trust an old doc (`docs/archive/`, `openspec/changes/archive/`), check it against the code. Many of them are out of date (see "Old docs" below).
 
 ## End of every session
 1. Update `STATUS.md` (log + open problems + next steps).
@@ -47,14 +47,14 @@ Checked against the code on 2026-10-08.
 | `data/` | Local file cache (`exams.json`, `lectures.json`). Gitignored. |
 | `vercel.json` | Cache headers and the daily cron job (a timed task). |
 | `drizzle.config.ts` | Database tool config. Reads `DATABASE_URL`. |
-| `docs/` | Older docs. `PROGRESS.md` is the old progress tracker. Also `v2-roadmap.md`, `emis-research.md`, `phases/` (v1 build phases), `v0-prompts*.md` (design prompts). |
+| `ROADMAP.md` | What we build, in which order, and when we move on. |
+| `docs/` | `emis-research.md` (how EMIS works). `archive/` holds old plans and design prompts, for history only. |
 | `docs/monitoring.md`, `docs/research/` | Current: how errors and page views are tracked; research, one file per question. |
 | `brain/` | `product.md` (what UniHub is and what matters most) and `brand-voice.md` (read before writing any text a student sees). |
 | `decisions/` | One file per real choice. Only Saba accepts one. |
 | `private/` | Marketing, strategy, feedback, watch reports. **Not in git**, because the repo is public. Only in the main folder, never in a worktree. |
 | `.github/workflows/checks.yml` | Runs lint, typecheck, tests and build on every push. |
-| `ANALYSIS.md` | Design notes from 2026-03-31: extension flow, settings page, grades page. |
-| `openspec/` | OpenSpec (a "write the spec first, then build" planning tool): `config.yaml` and one change, `changes/student-portal-v2/`. |
+| `openspec/` | OpenSpec (a "write the spec first, then build" planning tool): `config.yaml` and `changes/`. |
 | `.claude/` | Claude Code settings, commands and skills. See `CLAUDE.md`. |
 | `STATUS.md` | Current state and log. |
 
@@ -101,6 +101,8 @@ The real values live in Vercel (project `unihub` → Settings → Environment Va
 - **EMIS proxy whitelist:** `/api/emis/proxy` only forwards the EMIS endpoints listed in `ALLOWED_ENDPOINTS` in `src/app/api/emis/proxy/route.ts` (21 endpoints on 2026-10-08). Add a new endpoint there on purpose, never open the proxy to everything.
 - **Live address is hard-coded** in `extension/manifest.json`, `extension/popup.html`, `src/app/privacy/page.tsx` and `.claude/skills/update-subject-map.md`. Change all of them together if the address changes.
 - **Public repo:** never commit `.env*`, keys, `private/`, student data, or `.claude/settings.local.json`.
+- **Browser logins:** always use a saved browser profile, so Saba doesn't sign in again each time. Vercel, Google Cloud and the Chrome Web Store are signed in under `~/.cache/playwright-profiles/sabajanelidze` (on the PC). If a site there asks for a login, open that window and let Saba sign in once. Never type or save a password, even if Saba sends one. One session at a time per profile. More: `../_shared/playbooks/browser.md`.
+- **Where things go:** state in `STATUS.md`, order of work in `ROADMAP.md`, choices in `decisions/`, research in `docs/research/`, anything about marketing or universities in `private/`. No new files in the repo root.
 - **Plain, simple words** in all docs and notes.
 
 ## Overrides of the shared rules
@@ -203,15 +205,5 @@ Conspects are lecture notes that students upload and share.
 - Desktop: a fixed sidebar, 240px wide.
 - Glass-style cards on the login, onboarding and setup pages. Moving gradient backgrounds on full-screen pages.
 
-### v2 roadmap (from the old notes)
-- Phase 1, v0.dev design: done.
-- Phase 2, dashboard + navigation: done.
-- Phase 3, EMIS integration: done (extension, proxy, `useEmis` hook, grades page). Billing page added later.
-- Phase 4, conspect sharing: the code exists (database, upload, votes). Production state not checked.
-- Phase 5, polish + production: to do (final UI, speed, SEO, error tracking).
-
 ### Old docs
-These are kept for history. Check them against the code before you trust them.
-- `docs/PROGRESS.md`: the old progress tracker ("v2 in progress"). `STATUS.md` replaces it.
-- `openspec/changes/student-portal-v2/tasks.md`: all 66 boxes are unchecked, but much of it is built.
-- `openspec/config.yaml`: its project summary is older than this file (indigo color, i18n).
+Old plans are in `docs/archive/` and `openspec/changes/archive/`. Check them against the code before you trust them. `openspec/config.yaml` may lag behind this file.
