@@ -1,21 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { cookies } from "next/headers";
+import { isExpiredJwt } from "@/lib/emis-token";
 
 const EMIS_TOKEN_COOKIE = "emis_token";
 const MAX_AGE = 60 * 60 * 24; // 24 hours
-
-/** True if the JWT's exp claim is in the past (or payload unreadable). */
-function isExpiredJwt(token: string): boolean {
-  try {
-    const payloadB64 = token.split(".")[1];
-    const payload = JSON.parse(Buffer.from(payloadB64, "base64").toString("utf8"));
-    if (!payload.exp) return false;
-    return payload.exp * 1000 < Date.now();
-  } catch {
-    return true;
-  }
-}
 
 /**
  * POST /api/emis/token

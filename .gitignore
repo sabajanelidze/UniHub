@@ -14,3 +14,7 @@ playwright-report/
 .playwright-user-data/
 # Local Claude Code settings (can hold tokens; never commit)
 .claude/settings.local.json
+# Private notes: marketing, strategy, feedback (this repo is public)
+private/
+# Copies of the repo for parallel work
+.claude/worktrees/
