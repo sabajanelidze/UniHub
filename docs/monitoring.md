@@ -20,7 +20,8 @@ How we learn that UniHub is broken, and whether students use it. Everything here
 
 **Limits:**
 - Most pages catch their own errors and show a message, so Sentry sees only crashes. Server errors are in Vercel.
-- With Sentry on, each first visit loads about 39 kB more JavaScript.
+- With Sentry on, each first visit loads roughly 100 kB more JavaScript (Next.js 16, measured 2026-12-22). With it off, nothing extra: `next.config.mjs` sets the empty value on purpose.
+- The browser part starts in `src/instrumentation-client.ts`. Checked again 2026-12-22 on Next.js 16 with a real crash: one clean report with a DSN, none without.
 
 ## Turn on page views (Saba, about 5 minutes)
 1. Cloudflare → Web Analytics → Add a site → `unihub-edu.vercel.app` → "Enable with JS Snippet installation".
